@@ -858,7 +858,9 @@ body { margin: 0; padding: 0; font-display: swap; }
 
 @media (max-width: 528px) {
   #canvas-wrap {
-    margin-top: -40px;
+    padding: 4px !important;
+    margin-top: 0 !important;
+    transition-duration: 0.5;
   }
   #bottom-bar {
     flex-wrap: wrap !important;
@@ -884,6 +886,13 @@ body { margin: 0; padding: 0; font-display: swap; }
   }
   .bn-logo { display: none; }
 }
+@media (max-width: 458px) {
+  #canvas-wrap canvas {
+    margin-top: -20px;
+    transition-duration: 0.5;
+    scale:1.1
+  }
+}
 @media (max-width: 432px) {
   /* #game-panel-outer {
     padding: 5px !important;
@@ -894,7 +903,14 @@ body { margin: 0; padding: 0; font-display: swap; }
   #canvas-wrap {
     margin-top: -50px;
     width: 100% !important;
-    padding: 0 5px !important;
+    padding: 0 10px !important;
+    transition-duration: 0.5;
+    
+  }
+  #canvas-wrap canvas {
+    margin-top: -50px;
+    transition-duration: 0.5;
+    scale:1.2
   }
   #bottom-bar {
     padding-left: 5px !important;

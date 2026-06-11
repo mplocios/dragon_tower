@@ -1285,13 +1285,25 @@ export function usePixiGame(
     if (!canvas) return;
     wrap.style.width = '';
     const wrapW = wrap.clientWidth || window.innerWidth;
-    const maxH = Math.min(wrap.clientHeight || window.innerHeight, window.innerHeight) * DESKTOP_SCALE;
     const aspect = CW / CH;
-    let h = maxH;
-    let w = Math.round(h * aspect);
-    if (w > wrapW) {
+    let w: number, h: number;
+    if (window.innerWidth <= 528) {
+      // Mobile: fill available width, cap only if taller than 92% of viewport
       w = wrapW;
       h = Math.round(w / aspect);
+      const maxH = window.innerHeight * 0.92;
+      if (h > maxH) {
+        h = Math.round(maxH);
+        w = Math.round(h * aspect);
+      }
+    } else {
+      const maxH = Math.min(wrap.clientHeight || window.innerHeight, window.innerHeight) * DESKTOP_SCALE;
+      h = maxH;
+      w = Math.round(h * aspect);
+      if (w > wrapW) {
+        w = wrapW;
+        h = Math.round(w / aspect);
+      }
     }
     if (w <= 0 || h <= 0) return;
     canvas.style.width = `${w}px`;
