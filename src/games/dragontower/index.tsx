@@ -47,7 +47,7 @@ import "./styles/dragontower.css";
 import pkgJson from "../../../package.json";
 
 console.log(
-  `%cDragon Tower v${pkgJson.version}`,
+  `%cDragon Tower 2 v${pkgJson.version}`,
   "color: #e8c870; font-weight: bold; font-size: 14px;",
 );
 
@@ -1638,7 +1638,7 @@ const DragonTower: React.FC = () => {
   const origIframeStyleRef = useRef<string>("");
 
   const toggleFullscreen = useCallback(() => {
-    setIsFullscreen(prev => {
+    setIsFullscreen((prev) => {
       const next = !prev;
       try {
         const frame = window.frameElement as HTMLElement | null;
@@ -1754,7 +1754,11 @@ const DragonTower: React.FC = () => {
 
   // ── Render ────────────────────────────────────────────
   return (
-    <div id="dragon-app" className={isFullscreen ? "dt-fullscreen" : ""} style={{ position: "relative" }}>
+    <div
+      id="dragon-app"
+      className={isFullscreen ? "dt-fullscreen" : ""}
+      style={{ position: "relative" }}
+    >
       {sessionError && <ErrorModal message={sessionError} />}
       {apiError && <ErrorModal message={apiError} />}
 
@@ -2040,12 +2044,28 @@ const DragonTower: React.FC = () => {
                   />
                 </svg>
               </button>
-              <button className="bn-icon-btn" title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"} onClick={toggleFullscreen}>
+              <button
+                className="bn-icon-btn"
+                title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
+                onClick={toggleFullscreen}
+              >
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
                   {isFullscreen ? (
-                    <path d="M6 2v4H2M10 2v4h4M2 10h4v4M14 10h-4v4" stroke="#ffffff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                    <path
+                      d="M6 2v4H2M10 2v4h4M2 10h4v4M14 10h-4v4"
+                      stroke="#ffffff"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
                   ) : (
-                    <path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" stroke="#8899aa" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                    <path
+                      d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"
+                      stroke="#8899aa"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
                   )}
                 </svg>
               </button>
