@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "type": "module",
   "description": "Dragon Tower PIXI game",
-  "homepage": "https://mplocios.github.io/dragon-tower",
+  "homepage": "https://mplocios.github.io/dragon_tower_v2",
   "source": "./index.html",
   "scripts": {
     "dev": "vite",

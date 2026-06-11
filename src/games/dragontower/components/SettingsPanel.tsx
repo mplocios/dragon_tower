@@ -350,8 +350,8 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({ open, onClose, onDiffChan
           <select
             className="sp-select"
             value={localDiff}
+            disabled={isLocked}
             onChange={(e) => {
-              if (isLocked) return;
               setLocalDiff(e.target.value as Difficulty);
             }}
           >

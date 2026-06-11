@@ -437,6 +437,7 @@ body { margin: 0; padding: 0; font-display: swap; }
   outline: none;
 }
 .sp-select option { background: #0d1118; color: #e2e8f0; }
+.sp-select:disabled { opacity: 1; -webkit-text-fill-color: inherit; cursor: default; }
 .sp-select-arrow {
   position: absolute;
   right: 12px;
