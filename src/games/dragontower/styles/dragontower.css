@@ -911,9 +911,9 @@ body { margin: 0; padding: 0; font-display: swap; }
     
   }
   #canvas-wrap canvas {
-    margin-top: -50px;
+    margin-top: -60px;
     transition-duration: 0.5;
-    scale:1.1
+    scale:1
   }
   #bottom-bar {
     padding-left: 5px !important;
@@ -926,8 +926,8 @@ body { margin: 0; padding: 0; font-display: swap; }
   #canvas-wrap {
     margin-top: 20px;
   }
-  #bottom-bar {
-
+  #canvas-wrap canvas {
+    scale:1.1
   }
 }
 /* ── Panel ── */
