@@ -2,7 +2,7 @@
   "name": "dragon-tower-v2",
   "version": "1.0.0",
   "type": "module",
-  "description": "Dragon Tower v2 game",
+  "description": "Dragon Tower v2",
   "homepage": "https://mplocios.github.io/dragon_tower_v2",
   "source": "./index.html",
   "scripts": {
