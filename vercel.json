@@ -1,0 +1,10 @@
+{
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/_Games/crash_dragon_tower/assets/:path*", "destination": "/assets/:path*" },
+    { "source": "/_Games/crash_dragon_tower/:path*", "destination": "/index.html" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

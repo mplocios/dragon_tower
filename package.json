@@ -1,0 +1,49 @@
+{
+  "name": "dragon-tower-v2",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Dragon Tower PIXI game",
+  "homepage": "https://mplocios.github.io/dragon-tower",
+  "source": "./index.html",
+  "scripts": {
+    "dev": "vite",
+    "dev:mobile": "vite --host",
+    "build": "vite build",
+    "predeploy": "npm run build",
+    "deploy": "gh-pages -d dist -r git@github.com:mplocios/dragon-tower.git",
+    "deploy:vercel": "git add -A && git commit -m 'deploy' && git push origin main"
+  },
+  "dependencies": {
+    "@pixi/gif": "^3.0.1",
+    "@radix-ui/react-label": "^2.1.0",
+    "@radix-ui/react-scroll-area": "^1.2.0",
+    "@radix-ui/react-select": "^2.1.2",
+    "@radix-ui/react-slot": "^1.1.0",
+    "@radix-ui/react-tabs": "^1.1.1",
+    "@rollup/rollup-linux-x64-gnu": "^4.59.0",
+    "class-variance-authority": "^0.7.0",
+    "clsx": "2.1.1",
+    "lucide-react": "^0.453.0",
+    "pixi.js": "^8.16.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-router-dom": "^6.30.0",
+    "tailwind-merge": "2.5.4",
+    "tailwindcss-animate": "1.0.7",
+    "zustand": "^5.0.12"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.28",
+    "@types/react-dom": "18.3.7",
+    "@vitejs/plugin-react": "5.1.4",
+    "esbuild": "0.27.3",
+    "gh-pages": "^6.3.0",
+    "globals": "15.15.0",
+    "tailwindcss": "3.4.16",
+    "typescript": "5.9.3",
+    "vite": "7.3.1"
+  },
+  "alias": {
+    "@/*": "./src/components/ui/$1"
+  }
+}

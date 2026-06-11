@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Dragon Tower</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-visual" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Inter:wght@700&display=optional" rel="stylesheet" />
+    <link href="tailwind.css" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="./src/index.tsx"></script>
+    <script>
+      if (window.visualViewport) {
+        var initialHeight = window.visualViewport.height;
+        var keyboardOpen = false;
+        var blurTimer = null;
+
+        window.visualViewport.addEventListener('resize', function () {
+          var currentHeight = window.visualViewport.height;
+          var diff = initialHeight - currentHeight;
+
+          if (diff > 150) {
+            // Keyboard is opening
+            keyboardOpen = true;
+            if (blurTimer) { clearTimeout(blurTimer); blurTimer = null; }
+          } else if (keyboardOpen) {
+            // Keyboard is closing — wait to confirm it fully closed
+            blurTimer = setTimeout(function () {
+              var confirmedHeight = window.visualViewport.height;
+              if (initialHeight - confirmedHeight < 150) {
+                keyboardOpen = false;
+                if (document.activeElement && document.activeElement !== document.body) {
+                  document.activeElement.blur();
+                }
+                window.scrollTo(0, 0);
+                document.documentElement.scrollTop = 0;
+                document.body.scrollTop = 0;
+              }
+            }, 300);
+          }
+        });
+      }
+    </script>
+  </body>
+</html>
