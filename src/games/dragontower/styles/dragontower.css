@@ -862,6 +862,9 @@ body { margin: 0; padding: 0; font-display: swap; }
     margin-top: 0 !important;
     transition-duration: 0.5;
   }
+  #canvas-wrap canvas{
+   margin-top: -10px
+  }
   #bottom-bar {
     flex-wrap: wrap !important;
     width: calc(100% - 20px) !important;
@@ -890,7 +893,7 @@ body { margin: 0; padding: 0; font-display: swap; }
   #canvas-wrap canvas {
     margin-top: -20px;
     transition-duration: 0.5;
-    scale:1.1
+    scale:1
   }
 }
 @media (max-width: 432px) {
@@ -910,7 +913,7 @@ body { margin: 0; padding: 0; font-display: swap; }
   #canvas-wrap canvas {
     margin-top: -50px;
     transition-duration: 0.5;
-    scale:1.2
+    scale:1.1
   }
   #bottom-bar {
     padding-left: 5px !important;
@@ -921,7 +924,7 @@ body { margin: 0; padding: 0; font-display: swap; }
 @media (max-width: 424px) {
 
   #canvas-wrap {
-    margin-top: -80px;
+    margin-top: 20px;
   }
   #bottom-bar {
 
