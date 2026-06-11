@@ -177,13 +177,13 @@ export const EGG_SCALE_W = 1;
 /** Egg icon height scale relative to tile height */
 export const EGG_SCALE_H = 1;
 /** Egg icon y-offset from tile center */
-export const EGG_Y_OFFSET = -5;
+export const EGG_Y_OFFSET = 0;
 /** Bad egg icon width scale relative to tile width */
 export const BAD_EGG_SCALE_W = 1;
 /** Bad egg icon height scale relative to tile height */
 export const BAD_EGG_SCALE_H = 1;
 /** Bad egg icon y-offset from tile center */
-export const BAD_EGG_Y_OFFSET = -5;
+export const BAD_EGG_Y_OFFSET = 0;
 /** Bad egg icon float animation speed */
 export const BAD_EGG_FLOAT_SPEED = 0.02;
 /** Bad egg icon float animation amplitude (pixels) */
