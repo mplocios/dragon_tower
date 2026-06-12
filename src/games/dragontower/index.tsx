@@ -2005,7 +2005,7 @@ const DragonTower: React.FC = () => {
               <div className="bn-info">
                 <span className="bn-title">SPARTAN ORIGINALS</span>
                 <span className="bn-playing">
-                  <span className="bn-dot"></span> 20,502 PLAYING
+                  <span className="bn-dot"></span> <span className="bn-playing-count">20,502</span> PLAYING
                 </span>
               </div>
             </div>
