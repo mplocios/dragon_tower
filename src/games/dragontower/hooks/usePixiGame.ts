@@ -94,6 +94,10 @@ export function usePixiGame(
   const loseSoundRef = useRef<HTMLAudioElement | null>(null);
   const brickSoundRef = useRef<HTMLAudioElement | null>(null);
   const eggSoundRef = useRef<HTMLAudioElement | null>(null);
+  const placeBetSoundRef = useRef<HTMLAudioElement | null>(null);
+  const gameActiveSoundRef = useRef<HTMLAudioElement | null>(null);
+  const bgResumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const playNormalBgRef = useRef<() => void>(() => {});
   const soundCacheRef = useRef<Record<string, HTMLAudioElement>>({});
 
   const multDisplayRef = useRef<PIXI.Container | null>(null);
@@ -1121,6 +1125,7 @@ export function usePixiGame(
     'lose-fsound-egg-v6.wav',
     'bad-egg-fail-2.wav',
     'win-egg-v5.wav',
+    'place-bet.wav',
   ];
 
   const preloadSounds = useCallback(() => {
@@ -1154,6 +1159,7 @@ export function usePixiGame(
       loseSoundRef,
       brickSoundRef,
       eggSoundRef,
+      gameActiveSoundRef,
     ];
     refs.forEach((ref) => {
       if (ref.current) {
@@ -1185,7 +1191,12 @@ export function usePixiGame(
       if (checkoutSoundRef.current) { checkoutSoundRef.current.pause(); checkoutSoundRef.current = null; }
       if (bgSoundRef.current) { bgSoundRef.current.pause(); bgSoundRef.current = null; }
 
-      if (winOnly) checkoutSoundRef.current = playSound('fsound-checkout-3.wav', { volume: 0.8 });
+      if (winOnly) {
+        duckBg();
+        checkoutSoundRef.current = playSound('fsound-checkout-3.wav', { volume: 0.8 });
+        const co = checkoutSoundRef.current;
+        if (co) co.addEventListener('ended', () => restoreBgAfter(500), { once: true });
+      }
     } else {
       if (checkoutSoundRef.current) {
         checkoutSoundRef.current.pause();
@@ -1227,12 +1238,66 @@ export function usePixiGame(
       document.addEventListener('keydown', resume, { once: true });
     });
   }, [SOUND_BASE]);
+  // Keep forward ref in sync so showFlameEffects can safely call playNormalBgSound
+  playNormalBgRef.current = playNormalBgSound;
 
   const stopNormalBgSound = useCallback(() => {
+    if (bgResumeTimerRef.current) { clearTimeout(bgResumeTimerRef.current); bgResumeTimerRef.current = null; }
     if (normalBgSoundRef.current) {
       normalBgSoundRef.current.pause();
       normalBgSoundRef.current.currentTime = 0;
       normalBgSoundRef.current = null;
+    }
+  }, []);
+
+  // ─── Duck / restore bg volume helpers ─────────────────────
+  const duckBg = () => {
+    if (bgResumeTimerRef.current) { clearTimeout(bgResumeTimerRef.current); bgResumeTimerRef.current = null; }
+    if (normalBgSoundRef.current) normalBgSoundRef.current.volume = (useGameStore.getState().volume / 100) * 0.08;
+  };
+  const restoreBgAfter = (ms: number) => {
+    if (bgResumeTimerRef.current) { clearTimeout(bgResumeTimerRef.current); bgResumeTimerRef.current = null; }
+    bgResumeTimerRef.current = setTimeout(() => {
+      if (normalBgSoundRef.current) normalBgSoundRef.current.volume = (useGameStore.getState().volume / 100) * 0.5;
+      bgResumeTimerRef.current = null;
+    }, ms);
+  };
+
+  // ─── Place Bet Sound ───────────────────────────────────────
+  const playPlaceBetSound = useCallback(() => {
+    if (placeBetSoundRef.current) {
+      placeBetSoundRef.current.pause();
+      placeBetSoundRef.current = null;
+    }
+    duckBg();
+    const audio = playSound('place-bet.wav', { volume: 0.85 });
+    placeBetSoundRef.current = audio;
+    if (audio) audio.addEventListener('ended', () => restoreBgAfter(200), { once: true });
+  }, [playSound]);
+
+  // ─── Game Active Music (loops while round is in progress) ─
+  const playGameActiveSound = useCallback(() => {
+    if (gameActiveSoundRef.current && !gameActiveSoundRef.current.paused) return;
+    if (!gameActiveSoundRef.current) {
+      const audio = new Audio(`${SOUND_BASE}/dr-game-start.wav`);
+      audio.loop = true;
+      audio.volume = (useGameStore.getState().volume / 100) * 0.6;
+      gameActiveSoundRef.current = audio;
+    }
+    const audio = gameActiveSoundRef.current;
+    audio.muted = true;
+    audio.play().then(() => { audio.muted = false; }).catch(() => {});
+  }, [SOUND_BASE]);
+
+  const stopGameActiveSound = useCallback(() => {
+    if (gameActiveSoundRef.current) {
+      gameActiveSoundRef.current.pause();
+      gameActiveSoundRef.current.currentTime = 0;
+      gameActiveSoundRef.current = null;
+    }
+    if (placeBetSoundRef.current) {
+      placeBetSoundRef.current.pause();
+      placeBetSoundRef.current = null;
     }
   }, []);
 
@@ -1242,8 +1307,11 @@ export function usePixiGame(
     if (bgSoundRef.current) { bgSoundRef.current.pause(); bgSoundRef.current = null; }
     if (brickSoundRef.current) { brickSoundRef.current.pause(); brickSoundRef.current = null; }
 
+    duckBg();
     loseSoundRef.current = playSound('lose-fsound-egg-v6.wav', { volume: 0.8 });
     playSound('bad-egg-fail-2.wav', { volume: 0.9 });
+    const la = loseSoundRef.current;
+    if (la) la.addEventListener('ended', () => restoreBgAfter(500), { once: true });
     // bgSoundRef.current = playSound('fbgsound.wav', { volume: 0.5 }); // TODO: restore bg music
   }, [playSound]);
 
@@ -3642,6 +3710,9 @@ export function usePixiGame(
     showFlameEffects,
     playNormalBgSound,
     stopNormalBgSound,
+    playPlaceBetSound,
+    playGameActiveSound,
+    stopGameActiveSound,
     playLoseSound,
     stopLoseSound,
     playEggSound,

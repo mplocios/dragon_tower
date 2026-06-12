@@ -627,6 +627,9 @@ const DragonTower: React.FC = () => {
         return;
       }
 
+      // Duck bg and play place-bet sound immediately on button press (before network call)
+      if (!gs().autoRunning) pixiGame.playPlaceBetSound();
+
       gs().setPlayLock(true);
 
       try {
@@ -699,6 +702,7 @@ const DragonTower: React.FC = () => {
       pixiGame.stopLoseSound();
       pixiGame.swapDragonSprite(false);
       pixiGame.refreshGrid(currentDiff, "playing", 0, {});
+
     },
     [showToast, pixiGame, clearPendingTimers],
   );
@@ -1411,7 +1415,8 @@ const DragonTower: React.FC = () => {
       useSessionStore.getState().setLoading(false);
       pixiGame.playNormalBgSound();
     }
-  }, [fullyLoaded, pixiGame]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fullyLoaded]); // pixiGame intentionally omitted — must only fire once
 
   // ── Sync autoTabActive with instantBet (auto play from settings) ──
   useEffect(() => {
