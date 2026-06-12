@@ -284,7 +284,7 @@ body { margin: 0; padding: 0; font-display: swap; }
 /* sp-open doesn't need to set width — grid-template-columns handles it */
 /* Inner — fixed 320 px, slides via transform (GPU, no reflow) */
 .sp-panel-inner {
-  width: 325x;
+  width: 325px;
   min-width: 325px;
   flex-shrink: 0;
   background: #0e1e29;
