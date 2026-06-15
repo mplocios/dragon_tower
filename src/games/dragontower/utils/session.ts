@@ -52,6 +52,7 @@ export interface GameSettings {
   volume: number;
   maxBetEnabled: boolean;
   instantBet: boolean;
+  fastMode: boolean;
   hotkeysEnabled: boolean;
   animations: boolean;
   autoPattern: (number | null)[];
@@ -73,6 +74,7 @@ const DEFAULT_SETTINGS: GameSettings = {
   volume: 80,
   maxBetEnabled: false,
   instantBet: false,
+  fastMode: false,
   hotkeysEnabled: false,
   animations: true,
   autoPattern: Array(9).fill(null),

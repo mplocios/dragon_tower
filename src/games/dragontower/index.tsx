@@ -13,6 +13,13 @@ import {
   AUTO_ROUND_DELAY,
   AUTO_WIN_DELAY,
   AUTO_STOP_RESET_DELAY,
+  WIN_OVERLAY_MULT_SIZE,
+  WIN_OVERLAY_AMT_SIZE,
+  WIN_OVERLAY_COIN_SIZE,
+  WIN_OVERLAY_X,
+  WIN_OVERLAY_Y,
+  WIN_OVERLAY_MULT_COLOR_FROM,
+  WIN_OVERLAY_MULT_COLOR_TO,
 } from "./constants";
 import { usePixiGame } from "./hooks/usePixiGame";
 import SettingsPanel from "./components/SettingsPanel";
@@ -245,6 +252,7 @@ const DragonTower: React.FC = () => {
   const autoSettings = useGameStore((s) => s.auto);
   const storeMinBet = useGameStore((s) => s.minBet);
   const storeMaxBet = useGameStore((s) => s.maxBet);
+  const winOverlay = useGameStore((s) => s.winOverlay);
   const showMaxBtn = useGameStore((s) => s.showMaxBtn);
   const effectiveMaxBet =
     showMaxBtn && autoSettings.autoBet > 0 ? autoSettings.autoBet : storeMaxBet;
@@ -981,6 +989,9 @@ const DragonTower: React.FC = () => {
     const s = gs();
     if (!s.autoRunning || s.gstate !== "playing") return;
 
+    // Fast mode: halve all delays when enabled
+    const d = (ms: number) => gs().fastMode ? Math.round(ms / 2) : ms;
+
     const gen = autoGenRef.current;
     const signal = autoAbortRef.current?.signal;
 
@@ -1066,7 +1077,7 @@ const DragonTower: React.FC = () => {
       pixiGame.screenShake();
       pixiGame.refreshGrid(s.diff, "ended", dragonRow, revealed);
       pixiGame.swapDragonSprite(true);
-      pixiGame.showFlameEffects(true, true);
+      pixiGame.showFlameEffects(true, false);
 
       const loseEntry: HistoryEntry = {
         id: s.gameId,
@@ -1084,10 +1095,10 @@ const DragonTower: React.FC = () => {
       scheduleTimer(() => {
         const rev = revealUnselectedEggs(lastApiMap, dragonRow);
         pixiGame.refreshGrid(s.diff, "ended", dragonRow, rev);
-      }, 500);
+      }, d(500));
       scheduleTimer(() => {
-        engageLockRef.current(2000);
-      }, 900);
+        engageLockRef.current(d(2000));
+      }, d(900));
 
       if (!gs().autoIsInfinite && gs().autoCount > 0) {
         gs().setAutoCount(gs().autoCount - 1);
@@ -1096,7 +1107,7 @@ const DragonTower: React.FC = () => {
 
       autoTimeoutRef.current = setTimeout(() => {
         runNextAutoRoundRef.current();
-      }, AUTO_ROUND_DELAY);
+      }, d(AUTO_ROUND_DELAY));
     } else {
       // All pattern rows safe — show win then return to bet state
       const cashoutRow = lastSafeRow;
@@ -1141,11 +1152,11 @@ const DragonTower: React.FC = () => {
       if (cashoutRow + 1 >= diffCfg.rows) {
         scheduleTimer(() => {
           // pixiGame.showResultOverlay("win", mult, win);
-          engageLockRef.current(2000);
-        }, 500);
+          engageLockRef.current(d(2000));
+        }, d(500));
       } else {
         // pixiGame.showResultOverlay("win", mult, win);
-        engageLockRef.current(2000);
+        engageLockRef.current(d(2000));
       }
 
       if (!gs().autoIsInfinite && gs().autoCount > 0) {
@@ -1156,7 +1167,7 @@ const DragonTower: React.FC = () => {
       autoTimeoutRef.current = setTimeout(() => {
         pixiGame.hideResultOverlay();
         runNextAutoRoundRef.current();
-      }, AUTO_WIN_DELAY);
+      }, d(AUTO_WIN_DELAY));
     }
   }, [
     pixiGame,
@@ -1489,13 +1500,15 @@ const DragonTower: React.FC = () => {
       }
     }
     pixiGame.refreshGrid(s.diff, s.gstate, s.curRow, s.revealed);
-  }, [animationsEnabled, pixiGame]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [animationsEnabled]); // pixiGame methods are stable useCallbacks — omitting prevents re-firing on every render
 
   // ── Sync volume changes to all active sounds immediately ──
   const storeVolume = useGameStore((s) => s.volume);
   useEffect(() => {
     pixiGame.updateAllSoundVolumes?.(storeVolume);
-  }, [storeVolume, pixiGame]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storeVolume]); // pixiGame.updateAllSoundVolumes is a stable useCallback
 
   // ── Update PixiJS mobile panel on state changes ────────
   useEffect(() => {
@@ -1507,18 +1520,8 @@ const DragonTower: React.FC = () => {
       curMult,
       curWin,
     });
-  }, [
-    balance,
-    bet,
-    diff,
-    gstate,
-    curMult,
-    curWin,
-    autoRunning,
-    mobileAutoTab,
-    autoSettings,
-    pixiGame,
-  ]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [balance, bet, diff, gstate, curMult, curWin, autoRunning, mobileAutoTab, autoSettings]); // pixiGame.updateMobilePanel is a stable useCallback
 
   // ── Keyboard shortcuts ─────────────────────────────────
   useEffect(() => {
@@ -1823,9 +1826,45 @@ const DragonTower: React.FC = () => {
           onClose={() => setShowGameInfo(false)}
           onDiffChange={handleDiffChange}
         />
-        <div id="game-panel">
+        <div
+          id="game-panel"
+          className={winOverlay ? "win-payout" : ""}
+        >
           <div id="dragon-bg"></div>
           <div id="canvas-wrap" ref={canvasWrapRef}></div>
+          {winOverlay && (
+            <div
+              id="win-payout-info"
+              style={{
+                bottom: `${WIN_OVERLAY_Y}px`,
+                left: `calc(50% + ${WIN_OVERLAY_X}px)`,
+              }}
+            >
+              <div
+                className="wpi-mult"
+                style={{
+                  fontSize: `${WIN_OVERLAY_MULT_SIZE}px`,
+                  background: `linear-gradient(to bottom, ${WIN_OVERLAY_MULT_COLOR_FROM}, ${WIN_OVERLAY_MULT_COLOR_TO})`,
+                  WebkitBackgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent',
+                  backgroundClip: 'text',
+                }}
+              >
+                {curMult.toFixed(2)}x
+              </div>
+              <div className="wpi-amount">
+                <span style={{ fontSize: `${WIN_OVERLAY_AMT_SIZE}px` }}>
+                  {(Math.floor(curWin * 100) / 100).toFixed(2)}
+                </span>
+                <img
+                  className="wpi-coin"
+                  src={`${import.meta.env.BASE_URL}assets/dragontower/images/Coins.png`}
+                  alt=""
+                  style={{ width: `${WIN_OVERLAY_COIN_SIZE}px`, height: `${WIN_OVERLAY_COIN_SIZE}px` }}
+                />
+              </div>
+            </div>
+          )}
           <div
             id="bottom-bar"
             style={

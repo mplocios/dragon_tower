@@ -40,6 +40,7 @@ export interface GameStore {
   gameStartTime: number;
   history: HistoryEntry[];
   playLock: boolean;
+  winOverlay: boolean;
 
   volume: number;
   setVolume: (v: number) => void;
@@ -47,6 +48,8 @@ export interface GameStore {
   setShowMaxBtn: (v: boolean) => void;
   instantBet: boolean;
   setInstantBet: (v: boolean) => void;
+  fastMode: boolean;
+  setFastMode: (v: boolean) => void;
   hotkeysEnabled: boolean;
   setHotkeysEnabled: (v: boolean) => void;
   animations: boolean;
@@ -82,6 +85,7 @@ export interface GameStore {
   revealTile: (r: number, c: number, content: TileContent) => void;
   newGameId: () => void;
   setPlayLock: (v: boolean) => void;
+  setWinOverlay: (v: boolean) => void;
   setHistory: (entries: HistoryEntry[]) => void;
   addHistoryEntry: (entry: HistoryEntry) => void;
   setAuto: (partial: Partial<AutoSettings>) => void;
@@ -121,9 +125,11 @@ export const useGameStore = create<GameStore>()((set) => ({
   gameStartTime: 0,
   history: loadHistory(),
   playLock: false,
+  winOverlay: false,
   volume: _savedSettings.volume,
   showMaxBtn: _savedSettings.maxBetEnabled,
   instantBet: _savedSettings.instantBet,
+  fastMode: _savedSettings.fastMode ?? false,
   hotkeysEnabled: _savedSettings.hotkeysEnabled,
   animations: _savedSettings.animations,
 
@@ -185,9 +191,11 @@ export const useGameStore = create<GameStore>()((set) => ({
     }),
 
   setPlayLock: (v) => set({ playLock: v }),
+  setWinOverlay: (v) => set({ winOverlay: v }),
   setVolume: (v) => { set({ volume: v }); saveSettings({ volume: v }); },
   setShowMaxBtn: (v) => { set({ showMaxBtn: v }); saveSettings({ maxBetEnabled: v }); },
   setInstantBet: (v) => { set({ instantBet: v }); saveSettings({ instantBet: v }); },
+  setFastMode: (v) => { set({ fastMode: v }); saveSettings({ fastMode: v }); },
   setHotkeysEnabled: (v) => { set({ hotkeysEnabled: v }); saveSettings({ hotkeysEnabled: v }); },
   setAnimations: (v) => { set({ animations: v }); saveSettings({ animations: v }); },
 

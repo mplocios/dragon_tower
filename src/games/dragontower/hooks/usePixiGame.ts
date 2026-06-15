@@ -32,6 +32,8 @@ PANEL_RANDOM_INNER_PX, PANEL_PROFIT_INNER_PX,
   RESULT_Y_OFFSET, RESULT_POP_SPEED, RESULT_AUTO_DISMISS_MS,
   TOWER_OFFSET_X, TOWER_OFFSET_Y, TOWER_PAD_W, TOWER_PAD_H, TOWER_WIDTH, TOWER_HEIGHT,
   TILE_OFFSET_X, TILE_OFFSET_Y, TILE_WIDTH, TILE_HEIGHT,
+  MASK2_W, MASK2_H, MASK2_X, MASK2_Y, MASK2_ALPHA,
+  WIN_OVERLAY_CANVAS_SCALE,
 } from '../constants';
 
 interface TileObj {
@@ -82,6 +84,7 @@ export function usePixiGame(
   const dragonGifBufRef = useRef<ArrayBuffer | null>(null);
   const dragonFramesRef = useRef<PIXI.Texture[]>([]);
   const resultOverlayRef = useRef<PIXI.Container | null>(null);
+  const mask2OverlayRef = useRef<PIXI.Sprite | null>(null);
   const resultTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const flameBorderLeftRef = useRef<PIXI.Sprite | null>(null);
   const flameBorderRightRef = useRef<PIXI.Sprite | null>(null);
@@ -89,6 +92,7 @@ export function usePixiGame(
   const glowTopRef = useRef<PIXI.Graphics | null>(null);
   const glowBottomRef = useRef<PIXI.Graphics | null>(null);
   const checkoutSoundRef = useRef<HTMLAudioElement | null>(null);
+  const checkout2SoundRef = useRef<HTMLAudioElement | null>(null);
   const bgSoundRef = useRef<HTMLAudioElement | null>(null);
   const normalBgSoundRef = useRef<HTMLAudioElement | null>(null);
   const loseSoundRef = useRef<HTMLAudioElement | null>(null);
@@ -521,6 +525,27 @@ export function usePixiGame(
       if (flameBorderRightRef.current) {
         flameBorderRightRef.current.label = 'flameBorderRight';
         uiL.addChild(flameBorderRightRef.current);
+      }
+
+      // ── Mask Group 2 overlay (frontmost) ─────────────────────
+      if (mask2OverlayRef.current) {
+        uiL.removeChild(mask2OverlayRef.current);
+        mask2OverlayRef.current.destroy();
+        mask2OverlayRef.current = null;
+      }
+      const TEX = texRef.current;
+      if (TEX.mask2_overlay) {
+        const sp = new PIXI.Sprite(TEX.mask2_overlay);
+        sp.label = 'mask2Overlay';
+        sp.width = MASK2_W;
+        sp.height = MASK2_H;
+        sp.x = MASK2_X;
+        sp.y = MASK2_Y;
+        sp.alpha = MASK2_ALPHA;
+        sp.visible = false;
+        sp.eventMode = 'none';
+        mask2OverlayRef.current = sp;
+        uiL.addChild(sp);
       }
     }
   }, [calcLayout, drawFrame, makeTile]);
@@ -1121,6 +1146,7 @@ export function usePixiGame(
   const SOUND_BASE = import.meta.env.BASE_URL + 'assets/dragontower/sounds';
   const SOUND_FILES = [
     'fsound-checkout-3.wav',
+    'fsound-checkout-2.wav',
     'fbgsound-v3.wav',
     'lose-fsound-egg-v6.wav',
     'bad-egg-fail-2.wav',
@@ -1182,6 +1208,8 @@ export function usePixiGame(
     if (topFlame) { topFlame.visible = showVisual && !!winOnly; topFlame.alpha = (showVisual && !!winOnly) ? 0.7 : 0; }
     if (gTop) { gTop.visible = showVisual; gTop.alpha = showVisual ? 0.8 : 0; }
     if (gBottom) { gBottom.visible = showVisual; gBottom.alpha = showVisual ? 0.8 : 0; }
+    // Mask overlay: only visible on win/payout
+    if (mask2OverlayRef.current) mask2OverlayRef.current.visible = !!(show && winOnly);
     // Dragon glow: hide on win (flame effects take over), show on normal/lose
     const dGlow = dragonGlowRef.current;
     if (dGlow) { dGlow.visible = !show; }
@@ -1189,11 +1217,20 @@ export function usePixiGame(
     // ── Sound effects ──
     if (show) {
       if (checkoutSoundRef.current) { checkoutSoundRef.current.pause(); checkoutSoundRef.current = null; }
+      if (checkout2SoundRef.current) { checkout2SoundRef.current.pause(); checkout2SoundRef.current = null; }
       if (bgSoundRef.current) { bgSoundRef.current.pause(); bgSoundRef.current = null; }
 
       if (winOnly) {
-        duckBg();
+        useGameStore.getState().setWinOverlay(true);
+        const winCanvas = appRef.current?.canvas as HTMLCanvasElement | null;
+        if (winCanvas) {
+          winCanvas.style.transform = `scale(${WIN_OVERLAY_CANVAS_SCALE})`;
+          winCanvas.style.transformOrigin = 'top center';
+        }
+        if (canvasWrapRef.current) canvasWrapRef.current.style.alignItems = 'flex-start';
+        duckBg(0.2);
         checkoutSoundRef.current = playSound('fsound-checkout-3.wav', { volume: 0.8 });
+        checkout2SoundRef.current = playSound('fsound-checkout-2.wav', { volume: 0.9 });
         const co = checkoutSoundRef.current;
         if (co) co.addEventListener('ended', () => restoreBgAfter(500), { once: true });
       }
@@ -1203,11 +1240,22 @@ export function usePixiGame(
         checkoutSoundRef.current.currentTime = 0;
         checkoutSoundRef.current = null;
       }
+      if (checkout2SoundRef.current) {
+        checkout2SoundRef.current.pause();
+        checkout2SoundRef.current.currentTime = 0;
+        checkout2SoundRef.current = null;
+      }
       if (bgSoundRef.current) {
         bgSoundRef.current.pause();
         bgSoundRef.current.currentTime = 0;
         bgSoundRef.current = null;
       }
+      // Restore bg volume immediately when leaving win/payout state
+      restoreBgAfter(0);
+      useGameStore.getState().setWinOverlay(false);
+      const normCanvas = appRef.current?.canvas as HTMLCanvasElement | null;
+      if (normCanvas) { normCanvas.style.transform = ''; normCanvas.style.transformOrigin = ''; }
+      if (canvasWrapRef.current) canvasWrapRef.current.style.alignItems = '';
     }
   }, [playSound]);
 
@@ -1251,9 +1299,9 @@ export function usePixiGame(
   }, []);
 
   // ─── Duck / restore bg volume helpers ─────────────────────
-  const duckBg = () => {
+  const duckBg = (level = 0.08) => {
     if (bgResumeTimerRef.current) { clearTimeout(bgResumeTimerRef.current); bgResumeTimerRef.current = null; }
-    if (normalBgSoundRef.current) normalBgSoundRef.current.volume = (useGameStore.getState().volume / 100) * 0.08;
+    if (normalBgSoundRef.current) normalBgSoundRef.current.volume = (useGameStore.getState().volume / 100) * level;
   };
   const restoreBgAfter = (ms: number) => {
     if (bgResumeTimerRef.current) { clearTimeout(bgResumeTimerRef.current); bgResumeTimerRef.current = null; }
@@ -1415,6 +1463,7 @@ export function usePixiGame(
       play_btn:        VBASE + 'assets/play_btn_2.png',
       play_btn_empty:  VBASE + 'assets/play_btn_empty_2.png',
       stop_btn:        VBASE + 'assets/play_btn_empty_2.png',
+      mask2_overlay:   BASE+'/Mask group 2.png',
     };
 
     const loadOne = async (key: string, path: string) => {
@@ -1616,23 +1665,6 @@ export function usePixiGame(
         // ── FIRE BORDER ANIMATION — always visible during play ─────
         const st = getStateRef.current();
 
-        // ── Ambient embers — only on win/cashout ──
-        if (animEnabled && st.gstate === 'ended' && frameRef.current % 8 === 0) {
-          const idleColors = [0xff5500, 0xff7700, 0xff9900];
-          for (let i = 0; i < 2; i++) {
-            const pg = new PIXI.Graphics() as any;
-            const col = idleColors[Math.floor(Math.random() * idleColors.length)];
-            pg.circle(0, 0, 0.5 + Math.random() * 1.5).fill({ color: col, alpha: 0.2 + Math.random() * 0.25 });
-            pg.x = PAD + Math.random() * (CW - PAD * 2);
-            pg.y = CH - 80 + Math.random() * 30;
-            pg._vx = (Math.random() - 0.5) * 0.3;
-            pg._vy = -(0.2 + Math.random() * 0.6);
-            pg._life = 1;
-            pg._decay = 0.008 + Math.random() * 0.012;
-            fxLayer.addChild(pg);
-            particles.push(pg);
-          }
-        }
 
         // ── Active row pulse (manual only) ───────────────────────
         if (animEnabled && st.gstate === 'playing' && !useGameStore.getState().autoRunning) {

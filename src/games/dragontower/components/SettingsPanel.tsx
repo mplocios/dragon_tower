@@ -43,8 +43,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({ open, onClose, onDiffChan
   const [localSound, setLocalSound] = useState(true);
   const [localVolume, setLocalVolume] = useState(100);
   const [localAnimations, setLocalAnimations] = useState(true);
-  const [localSpeedOn, setLocalSpeedOn] = useState(false);
-  const [localSpeedValue, setLocalSpeedValue] = useState(50);
+  const [localFastMode, setLocalFastMode] = useState(false);
 
   const syncFromStore = () => {
     const s = useGameStore.getState();
@@ -71,6 +70,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({ open, onClose, onDiffChan
     setLocalSound(s.volume > 0);
     setLocalVolume(s.volume > 0 ? s.volume : 100);
     setLocalAnimations(s.animations);
+    setLocalFastMode(s.fastMode);
   };
 
   // Sync on every open/close — opening loads from store, closing discards unsaved edits
@@ -103,6 +103,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({ open, onClose, onDiffChan
     const finalVol = localSound ? localVolume : 0;
     store.setVolume(finalVol);
     store.setAnimations(localAnimations);
+    store.setFastMode(localFastMode);
     onClose();
   };
 
@@ -416,30 +417,16 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({ open, onClose, onDiffChan
         </div>
 
         <div className="sp-row">
-          <span className="sp-row-label">Game Speed</span>
+          <span className="sp-row-label">Fast Mode</span>
           <label className="sp-toggle">
             <input
               type="checkbox"
-              checked={localSpeedOn}
-              onChange={(e) => setLocalSpeedOn(e.target.checked)}
+              checked={localFastMode}
+              onChange={(e) => setLocalFastMode(e.target.checked)}
             />
             <span className="sp-slider" />
           </label>
         </div>
-        {localSpeedOn && (
-          <div className="sp-slider-group">
-            <span className="sp-slider-icon">&#x23F1;</span>
-            <input
-              className="sp-range"
-              type="range"
-              min={0}
-              max={100}
-              value={localSpeedValue}
-              style={{ background: `linear-gradient(to right, #EAFF00 ${localSpeedValue}%, #192b37 ${localSpeedValue}%)` }}
-              onChange={(e) => setLocalSpeedValue(parseInt(e.target.value))}
-            />
-          </div>
-        )}
 
         <div className="sp-spacer" />
 

@@ -51,7 +51,7 @@ export const GRID_LAYER_Y = -20;
 
 // ─── Tower Frame Image ─────────────────────────────────────────────
 /** Tower frame image x-offset (positive = right) */
-export const TOWER_OFFSET_X = 23;
+export const TOWER_OFFSET_X = 24;
 /** Tower frame image y-offset (positive = down) */
 export const TOWER_OFFSET_Y = -270;
 /** Extra width added to tower image beyond the frame (px per side) */
@@ -200,6 +200,36 @@ export const BAD_EGG_SHADOW_H = 0.12;
 export const BAD_EGG_SHADOW_Y = 0.30;
 /** Bad egg shadow base alpha */
 export const BAD_EGG_SHADOW_ALPHA = 0.35;
+
+// ─── Win Payout Overlay ────────────────────────────────────────────
+/** Canvas scale factor when win overlay is showing (0–1) */
+export const WIN_OVERLAY_CANVAS_SCALE = 0.8;
+/** Multiplier font size (px) */
+export const WIN_OVERLAY_MULT_SIZE = 55;
+/** Win amount font size (px) */
+export const WIN_OVERLAY_AMT_SIZE = 17;
+/** Coin icon size (px) */
+export const WIN_OVERLAY_COIN_SIZE = WIN_OVERLAY_AMT_SIZE;
+/** Horizontal offset of win info panel from center (px, 0 = centered) */
+export const WIN_OVERLAY_X = 0;
+/** Bottom offset of the win info panel from game-panel bottom (px) */
+export const WIN_OVERLAY_Y = 230;
+/** Multiplier gradient top color */
+export const WIN_OVERLAY_MULT_COLOR_FROM = '#55FAB5';
+/** Multiplier gradient bottom color */
+export const WIN_OVERLAY_MULT_COLOR_TO = '#00A862';
+
+// ─── Mask Group 2 Overlay ──────────────────────────────────────────
+/** Overlay image width in canvas units (CW = 520) */
+export const MASK2_W = 520;
+/** Overlay image height in canvas units (CH = 780) */
+export const MASK2_H = 565;
+/** Overlay image x position */
+export const MASK2_X = 0;
+/** Overlay image y position */
+export const MASK2_Y = 60;
+/** Overlay image alpha (0–1) */
+export const MASK2_ALPHA = 1;
 
 // ─── Top Lighting ───────────────────────────────────────────────────
 /** Top lighting width extension beyond frame width */

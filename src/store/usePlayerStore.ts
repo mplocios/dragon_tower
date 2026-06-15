@@ -54,7 +54,7 @@ function saveMode(mode: GameMode) {
 
 // ── Init ────────────────────────────────────────────────
 const initMode = loadMode();
-const initBalance = initMode === "test" ? loadTest().balance : 0;
+const initBalance = initMode === "test" ? TEST_BALANCE : 0;
 
 export interface PlayerStore {
   // ── Player info ──
