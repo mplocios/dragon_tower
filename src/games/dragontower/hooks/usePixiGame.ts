@@ -1227,7 +1227,6 @@ export function usePixiGame(
           winCanvas.style.transform = `scale(${WIN_OVERLAY_CANVAS_SCALE})`;
           winCanvas.style.transformOrigin = 'top center';
         }
-        if (canvasWrapRef.current) canvasWrapRef.current.style.alignItems = 'flex-start';
         duckBg(0.2);
         checkoutSoundRef.current = playSound('fsound-checkout-3.wav', { volume: 0.8 });
         checkout2SoundRef.current = playSound('fsound-checkout-2.wav', { volume: 0.9 });
@@ -1255,7 +1254,6 @@ export function usePixiGame(
       useGameStore.getState().setWinOverlay(false);
       const normCanvas = appRef.current?.canvas as HTMLCanvasElement | null;
       if (normCanvas) { normCanvas.style.transform = ''; normCanvas.style.transformOrigin = ''; }
-      if (canvasWrapRef.current) canvasWrapRef.current.style.alignItems = '';
     }
   }, [playSound]);
 
