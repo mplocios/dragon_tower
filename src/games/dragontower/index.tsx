@@ -18,8 +18,11 @@ import {
   WIN_OVERLAY_COIN_SIZE,
   WIN_OVERLAY_X,
   WIN_OVERLAY_Y,
+  WIN_OVERLAY_MOBILE_X,
+  WIN_OVERLAY_MOBILE_Y,
   WIN_OVERLAY_MULT_COLOR_FROM,
   WIN_OVERLAY_MULT_COLOR_TO,
+  MOBILE_BREAKPOINT,
 } from "./constants";
 import { usePixiGame } from "./hooks/usePixiGame";
 import SettingsPanel from "./components/SettingsPanel";
@@ -80,6 +83,7 @@ const DragonTower: React.FC = () => {
   // ── Session init (token check + join API) ─────────────────
   const [betRaw, setBetRaw] = useState("");
   const betEditingRef = useRef(false);
+  const [windowWidth, setWindowWidth] = useState(() => window.innerWidth);
   const [favActive, setFavActive] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [sessionReady, setSessionReady] = useState(false);
@@ -97,6 +101,12 @@ const DragonTower: React.FC = () => {
   } | null>(null);
   const wsInitDoneRef = useRef(false);
   const sessionError = useSessionStore((s) => s.error);
+
+  useEffect(() => {
+    const onResize = () => setWindowWidth(window.innerWidth);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -1836,8 +1846,8 @@ const DragonTower: React.FC = () => {
             <div
               id="win-payout-info"
               style={{
-                bottom: `${WIN_OVERLAY_Y}px`,
-                left: `calc(50% + ${WIN_OVERLAY_X}px)`,
+                bottom: `${windowWidth <= MOBILE_BREAKPOINT ? WIN_OVERLAY_MOBILE_Y : WIN_OVERLAY_Y}px`,
+                left: `calc(50% + ${windowWidth <= MOBILE_BREAKPOINT ? WIN_OVERLAY_MOBILE_X : WIN_OVERLAY_X}px)`,
               }}
             >
               <div

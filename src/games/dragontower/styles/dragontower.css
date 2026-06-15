@@ -291,9 +291,14 @@ body { margin: 0; padding: 0; font-display: swap; }
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #ffffff;
   font-weight: 600;
   opacity: 0.9;
+}
+.wpi-amount span {
+  background: linear-gradient(to bottom, #55FAB5, #00A862);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .wpi-coin {
@@ -905,6 +910,13 @@ body { margin: 0; padding: 0; font-display: swap; }
   #canvas-wrap canvas{
    margin-top: -10px
   }
+  /* Win overlay — smaller text on mobile */
+  .wpi-mult { font-size: 34px !important; }
+  .wpi-amount span { font-size: 14px !important; }
+  .wpi-coin { width: 14px !important; height: 14px !important; }
+  /* Balance — shrink when cramped */
+  .tb-bal-amount { font-size: 11px !important; }
+  .tb-coin { width: 15px !important; height: 15px !important; }
   #bottom-bar {
     flex-wrap: wrap !important;
     width: calc(100% - 20px) !important;
@@ -928,12 +940,17 @@ body { margin: 0; padding: 0; font-display: swap; }
     justify-content: center;
   }
   .bn-logo { display: none; }
+   #canvas-wrap canvas {
+    margin-top: -70px;
+    transition-duration: 0.5;
+    scale:0.9
+  }
 }
 @media (max-width: 458px) {
   #canvas-wrap canvas {
     margin-top: -20px;
     transition-duration: 0.5;
-    scale:1
+    /* scale:1 */
   }
 }
 @media (max-width: 432px) {
@@ -953,7 +970,7 @@ body { margin: 0; padding: 0; font-display: swap; }
   #canvas-wrap canvas {
     margin-top: -60px;
     transition-duration: 0.5;
-    scale:1
+    /* scale:0.9 */
   }
   #bottom-bar {
     padding-left: 5px !important;
@@ -967,7 +984,12 @@ body { margin: 0; padding: 0; font-display: swap; }
     margin-top: 20px;
   }
   #canvas-wrap canvas {
-    scale:1.1
+    /* scale:1.1 */
+  }
+}
+@media (max-width: 375px) {
+  #canvas-wrap canvas {
+    /* scale:0.9 */
   }
 }
 /* ── Panel ── */

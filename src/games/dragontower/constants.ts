@@ -204,6 +204,14 @@ export const BAD_EGG_SHADOW_ALPHA = 0.35;
 // ─── Win Payout Overlay ────────────────────────────────────────────
 /** Canvas scale factor when win overlay is showing (0–1) */
 export const WIN_OVERLAY_CANVAS_SCALE = 0.8;
+/** Canvas X shift (desktop) when win overlay is showing (positive = right, px) */
+export const WIN_OVERLAY_CANVAS_OFFSET_X = 0;
+/** Canvas Y shift (desktop) when win overlay is showing (negative = up, px) */
+export const WIN_OVERLAY_CANVAS_OFFSET_Y = 0;
+/** Canvas X shift (mobile) when win overlay is showing (positive = right, px) */
+export const WIN_OVERLAY_MOBILE_CANVAS_OFFSET_X = 0;
+/** Canvas Y shift (mobile) when win overlay is showing (negative = up, px) */
+export const WIN_OVERLAY_MOBILE_CANVAS_OFFSET_Y = 50;
 /** Multiplier font size (px) */
 export const WIN_OVERLAY_MULT_SIZE = 55;
 /** Win amount font size (px) */
@@ -214,6 +222,10 @@ export const WIN_OVERLAY_COIN_SIZE = WIN_OVERLAY_AMT_SIZE;
 export const WIN_OVERLAY_X = 0;
 /** Bottom offset of the win info panel from game-panel bottom (px) */
 export const WIN_OVERLAY_Y = 230;
+/** Horizontal offset of win info panel on mobile (px, 0 = centered) */
+export const WIN_OVERLAY_MOBILE_X = 0;
+/** Bottom offset of win info panel on mobile (px) */
+export const WIN_OVERLAY_MOBILE_Y = 260;
 /** Multiplier gradient top color */
 export const WIN_OVERLAY_MULT_COLOR_FROM = '#55FAB5';
 /** Multiplier gradient bottom color */

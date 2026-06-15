@@ -34,6 +34,11 @@ PANEL_RANDOM_INNER_PX, PANEL_PROFIT_INNER_PX,
   TILE_OFFSET_X, TILE_OFFSET_Y, TILE_WIDTH, TILE_HEIGHT,
   MASK2_W, MASK2_H, MASK2_X, MASK2_Y, MASK2_ALPHA,
   WIN_OVERLAY_CANVAS_SCALE,
+  WIN_OVERLAY_CANVAS_OFFSET_X,
+  WIN_OVERLAY_CANVAS_OFFSET_Y,
+  WIN_OVERLAY_MOBILE_CANVAS_OFFSET_X,
+  WIN_OVERLAY_MOBILE_CANVAS_OFFSET_Y,
+  MOBILE_BREAKPOINT,
 } from '../constants';
 
 interface TileObj {
@@ -1224,7 +1229,10 @@ export function usePixiGame(
         useGameStore.getState().setWinOverlay(true);
         const winCanvas = appRef.current?.canvas as HTMLCanvasElement | null;
         if (winCanvas) {
-          winCanvas.style.transform = `scale(${WIN_OVERLAY_CANVAS_SCALE})`;
+          const isMob = window.innerWidth <= MOBILE_BREAKPOINT;
+          const cox = isMob ? WIN_OVERLAY_MOBILE_CANVAS_OFFSET_X : WIN_OVERLAY_CANVAS_OFFSET_X;
+          const coy = isMob ? WIN_OVERLAY_MOBILE_CANVAS_OFFSET_Y : WIN_OVERLAY_CANVAS_OFFSET_Y;
+          winCanvas.style.transform = `translate(${cox}px, ${coy}px) scale(${WIN_OVERLAY_CANVAS_SCALE})`;
           winCanvas.style.transformOrigin = 'top center';
         }
         duckBg(0.2);
