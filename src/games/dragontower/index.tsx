@@ -13,16 +13,6 @@ import {
   AUTO_ROUND_DELAY,
   AUTO_WIN_DELAY,
   AUTO_STOP_RESET_DELAY,
-  WIN_OVERLAY_MULT_SIZE,
-  WIN_OVERLAY_AMT_SIZE,
-  WIN_OVERLAY_COIN_SIZE,
-  WIN_OVERLAY_X,
-  WIN_OVERLAY_Y,
-  WIN_OVERLAY_MOBILE_X,
-  WIN_OVERLAY_MOBILE_Y,
-  WIN_OVERLAY_MULT_COLOR_FROM,
-  WIN_OVERLAY_MULT_COLOR_TO,
-  MOBILE_BREAKPOINT,
 } from "./constants";
 import { usePixiGame } from "./hooks/usePixiGame";
 import SettingsPanel from "./components/SettingsPanel";
@@ -83,7 +73,6 @@ const DragonTower: React.FC = () => {
   // ── Session init (token check + join API) ─────────────────
   const [betRaw, setBetRaw] = useState("");
   const betEditingRef = useRef(false);
-  const [windowWidth, setWindowWidth] = useState(() => window.innerWidth);
   const [favActive, setFavActive] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [sessionReady, setSessionReady] = useState(false);
@@ -101,12 +90,6 @@ const DragonTower: React.FC = () => {
   } | null>(null);
   const wsInitDoneRef = useRef(false);
   const sessionError = useSessionStore((s) => s.error);
-
-  useEffect(() => {
-    const onResize = () => setWindowWidth(window.innerWidth);
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -262,7 +245,6 @@ const DragonTower: React.FC = () => {
   const autoSettings = useGameStore((s) => s.auto);
   const storeMinBet = useGameStore((s) => s.minBet);
   const storeMaxBet = useGameStore((s) => s.maxBet);
-  const winOverlay = useGameStore((s) => s.winOverlay);
   const showMaxBtn = useGameStore((s) => s.showMaxBtn);
   const effectiveMaxBet =
     showMaxBtn && autoSettings.autoBet > 0 ? autoSettings.autoBet : storeMaxBet;
@@ -1838,43 +1820,10 @@ const DragonTower: React.FC = () => {
         />
         <div
           id="game-panel"
-          className={winOverlay ? "win-payout" : ""}
+          className=""
         >
           <div id="dragon-bg"></div>
           <div id="canvas-wrap" ref={canvasWrapRef}></div>
-          {winOverlay && (
-            <div
-              id="win-payout-info"
-              style={{
-                bottom: `${windowWidth <= MOBILE_BREAKPOINT ? WIN_OVERLAY_MOBILE_Y : WIN_OVERLAY_Y}px`,
-                left: `calc(50% + ${windowWidth <= MOBILE_BREAKPOINT ? WIN_OVERLAY_MOBILE_X : WIN_OVERLAY_X}px)`,
-              }}
-            >
-              <div
-                className="wpi-mult"
-                style={{
-                  fontSize: `${WIN_OVERLAY_MULT_SIZE}px`,
-                  background: `linear-gradient(to bottom, ${WIN_OVERLAY_MULT_COLOR_FROM}, ${WIN_OVERLAY_MULT_COLOR_TO})`,
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                  backgroundClip: 'text',
-                }}
-              >
-                {curMult.toFixed(2)}x
-              </div>
-              <div className="wpi-amount">
-                <span style={{ fontSize: `${WIN_OVERLAY_AMT_SIZE}px` }}>
-                  {(Math.floor(curWin * 100) / 100).toFixed(2)}
-                </span>
-                <img
-                  className="wpi-coin"
-                  src={`${import.meta.env.BASE_URL}assets/dragontower/images/Coins.png`}
-                  alt=""
-                  style={{ width: `${WIN_OVERLAY_COIN_SIZE}px`, height: `${WIN_OVERLAY_COIN_SIZE}px` }}
-                />
-              </div>
-            </div>
-          )}
           <div
             id="bottom-bar"
             style={

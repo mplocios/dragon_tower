@@ -201,7 +201,7 @@ export const BAD_EGG_SHADOW_Y = 0.30;
 /** Bad egg shadow base alpha */
 export const BAD_EGG_SHADOW_ALPHA = 0.35;
 
-// ─── Win Payout Overlay ────────────────────────────────────────────
+// ─── Win Payout Canvas Scale ───────────────────────────────────────
 /** Canvas scale factor when win overlay is showing (0–1) */
 export const WIN_OVERLAY_CANVAS_SCALE = 0.8;
 /** Canvas X shift (desktop) when win overlay is showing (positive = right, px) */
@@ -211,25 +211,29 @@ export const WIN_OVERLAY_CANVAS_OFFSET_Y = 0;
 /** Canvas X shift (mobile) when win overlay is showing (positive = right, px) */
 export const WIN_OVERLAY_MOBILE_CANVAS_OFFSET_X = 0;
 /** Canvas Y shift (mobile) when win overlay is showing (negative = up, px) */
-export const WIN_OVERLAY_MOBILE_CANVAS_OFFSET_Y = 50;
-/** Multiplier font size (px) */
-export const WIN_OVERLAY_MULT_SIZE = 55;
-/** Win amount font size (px) */
-export const WIN_OVERLAY_AMT_SIZE = 17;
-/** Coin icon size (px) */
-export const WIN_OVERLAY_COIN_SIZE = WIN_OVERLAY_AMT_SIZE;
-/** Horizontal offset of win info panel from center (px, 0 = centered) */
-export const WIN_OVERLAY_X = 0;
-/** Bottom offset of the win info panel from game-panel bottom (px) */
-export const WIN_OVERLAY_Y = 230;
-/** Horizontal offset of win info panel on mobile (px, 0 = centered) */
-export const WIN_OVERLAY_MOBILE_X = 0;
-/** Bottom offset of win info panel on mobile (px) */
-export const WIN_OVERLAY_MOBILE_Y = 260;
+export const WIN_OVERLAY_MOBILE_CANVAS_OFFSET_Y = 0;
+
+// ─── Win Payout PixiJS Overlay ─────────────────────────────────────
 /** Multiplier gradient top color */
-export const WIN_OVERLAY_MULT_COLOR_FROM = '#55FAB5';
+export const WIN_PIXI_COLOR_FROM = '#55FAB5';
 /** Multiplier gradient bottom color */
-export const WIN_OVERLAY_MULT_COLOR_TO = '#00A862';
+export const WIN_PIXI_COLOR_TO = '#00A862';
+/** Multiplier font size (canvas units) */
+export const WIN_PIXI_MULT_SIZE = 72;
+/** Amount font size (canvas units) */
+export const WIN_PIXI_AMT_SIZE = 25;
+/** Coin icon size (canvas units) */
+export const WIN_PIXI_COIN_SIZE = 18;
+/** Gap between multiplier row and amount row (canvas units) */
+export const WIN_PIXI_ROW_GAP = 8;
+/** Y position of overlay top (canvas units from top, desktop) */
+export const WIN_PIXI_Y = 600;
+/** Y position of overlay top (canvas units from top, mobile) */
+export const WIN_PIXI_MOBILE_Y = 580;
+/** X offset from canvas center (canvas units, desktop, 0 = centered) */
+export const WIN_PIXI_X_OFFSET = 0;
+/** X offset from canvas center (canvas units, mobile, 0 = centered) */
+export const WIN_PIXI_MOBILE_X_OFFSET = 0;
 
 // ─── Mask Group 2 Overlay ──────────────────────────────────────────
 /** Overlay image width in canvas units (CW = 520) */

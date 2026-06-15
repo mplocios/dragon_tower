@@ -38,6 +38,16 @@ PANEL_RANDOM_INNER_PX, PANEL_PROFIT_INNER_PX,
   WIN_OVERLAY_CANVAS_OFFSET_Y,
   WIN_OVERLAY_MOBILE_CANVAS_OFFSET_X,
   WIN_OVERLAY_MOBILE_CANVAS_OFFSET_Y,
+  WIN_PIXI_COLOR_FROM,
+  WIN_PIXI_COLOR_TO,
+  WIN_PIXI_MULT_SIZE,
+  WIN_PIXI_AMT_SIZE,
+  WIN_PIXI_COIN_SIZE,
+  WIN_PIXI_ROW_GAP,
+  WIN_PIXI_Y,
+  WIN_PIXI_MOBILE_Y,
+  WIN_PIXI_X_OFFSET,
+  WIN_PIXI_MOBILE_X_OFFSET,
   MOBILE_BREAKPOINT,
 } from '../constants';
 
@@ -89,6 +99,7 @@ export function usePixiGame(
   const dragonGifBufRef = useRef<ArrayBuffer | null>(null);
   const dragonFramesRef = useRef<PIXI.Texture[]>([]);
   const resultOverlayRef = useRef<PIXI.Container | null>(null);
+  const winInfoRef = useRef<PIXI.Container | null>(null);
   const mask2OverlayRef = useRef<PIXI.Sprite | null>(null);
   const resultTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const flameBorderLeftRef = useRef<PIXI.Sprite | null>(null);
@@ -1226,7 +1237,6 @@ export function usePixiGame(
       if (bgSoundRef.current) { bgSoundRef.current.pause(); bgSoundRef.current = null; }
 
       if (winOnly) {
-        useGameStore.getState().setWinOverlay(true);
         const winCanvas = appRef.current?.canvas as HTMLCanvasElement | null;
         if (winCanvas) {
           const isMob = window.innerWidth <= MOBILE_BREAKPOINT;
@@ -1235,6 +1245,83 @@ export function usePixiGame(
           winCanvas.style.transform = `translate(${cox}px, ${coy}px) scale(${WIN_OVERLAY_CANVAS_SCALE})`;
           winCanvas.style.transformOrigin = 'top center';
         }
+
+        // ── PixiJS win info overlay ──
+        const uiLayer = uiLayerRef.current;
+        if (uiLayer) {
+          if (winInfoRef.current) {
+            uiLayer.removeChild(winInfoRef.current);
+            winInfoRef.current.destroy({ children: true });
+            winInfoRef.current = null;
+          }
+          const isMob = window.innerWidth <= MOBILE_BREAKPOINT;
+          const s = useGameStore.getState();
+          const mult = s.curMult;
+          const amount = s.curWin;
+          const yPos = isMob ? WIN_PIXI_MOBILE_Y : WIN_PIXI_Y;
+          const xOff = isMob ? WIN_PIXI_MOBILE_X_OFFSET : WIN_PIXI_X_OFFSET;
+          const cx = CW / 2 + xOff;
+
+          const container = new PIXI.Container();
+
+          const makeGrad = () => new PIXI.FillGradient({
+            type: 'linear',
+            start: { x: 0, y: 0 },
+            end: { x: 0, y: 1 },
+            textureSpace: 'local',
+            colorStops: [
+              { offset: 0, color: WIN_PIXI_COLOR_FROM },
+              { offset: 1, color: WIN_PIXI_COLOR_TO },
+            ],
+          });
+
+          const multText = new PIXI.Text({
+            text: `${mult.toFixed(2)}x`,
+            style: { fontFamily: 'Poppins, Verdana, sans-serif', fontSize: WIN_PIXI_MULT_SIZE, fontWeight: '800', fill: makeGrad(), letterSpacing: 0.5 },
+          });
+          multText.anchor.set(0.5, 0);
+          multText.x = cx;
+          multText.y = yPos;
+          container.addChild(multText);
+
+          const amtText = new PIXI.Text({
+            text: (Math.floor(amount * 100) / 100).toFixed(2),
+            style: { fontFamily: 'Poppins, Verdana, sans-serif', fontSize: WIN_PIXI_AMT_SIZE, fontWeight: '600', fill: makeGrad() },
+          });
+          amtText.x = 0; amtText.y = 0;
+
+          const rowContainer = new PIXI.Container();
+          rowContainer.addChild(amtText);
+          const TEX = texRef.current;
+          if (TEX.gcoin) {
+            const coin = new PIXI.Sprite(TEX.gcoin);
+            coin.width = WIN_PIXI_COIN_SIZE; coin.height = WIN_PIXI_COIN_SIZE;
+            coin.anchor.set(0, 0.5);
+            coin.x = amtText.width + 6;
+            coin.y = amtText.height / 2;
+            rowContainer.addChild(coin);
+          }
+          rowContainer.x = cx - rowContainer.width / 2;
+          rowContainer.y = yPos + WIN_PIXI_MULT_SIZE + WIN_PIXI_ROW_GAP;
+          container.addChild(rowContainer);
+
+          container.alpha = 0;
+          let ft = 0;
+          const fadeTicker = () => {
+            ft += 0.06;
+            container.alpha = Math.min(1, ft);
+            if (ft >= 1) {
+              appRef.current?.ticker.remove(fadeTicker);
+              activeTickersRef.current.delete(fadeTicker);
+            }
+          };
+          appRef.current?.ticker.add(fadeTicker);
+          activeTickersRef.current.add(fadeTicker);
+
+          uiLayer.addChild(container);
+          winInfoRef.current = container;
+        }
+
         duckBg(0.2);
         checkoutSoundRef.current = playSound('fsound-checkout-3.wav', { volume: 0.8 });
         checkout2SoundRef.current = playSound('fsound-checkout-2.wav', { volume: 0.9 });
@@ -1259,9 +1346,15 @@ export function usePixiGame(
       }
       // Restore bg volume immediately when leaving win/payout state
       restoreBgAfter(0);
-      useGameStore.getState().setWinOverlay(false);
       const normCanvas = appRef.current?.canvas as HTMLCanvasElement | null;
       if (normCanvas) { normCanvas.style.transform = ''; normCanvas.style.transformOrigin = ''; }
+      // Remove PixiJS win info overlay
+      const uiLayer = uiLayerRef.current;
+      if (uiLayer && winInfoRef.current) {
+        uiLayer.removeChild(winInfoRef.current);
+        winInfoRef.current.destroy({ children: true });
+        winInfoRef.current = null;
+      }
     }
   }, [playSound]);
 
