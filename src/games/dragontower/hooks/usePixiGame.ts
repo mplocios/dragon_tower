@@ -3,30 +3,23 @@ import * as PIXI from 'pixi.js';
 import { Difficulty, GameState, TileContent, TileState } from '../types';
 import { useGameStore } from '../store/useGameStore';
 import { useSessionStore } from '../../../store/useSessionStore';
-import { CW, CH, CH_MOBILE, PANEL_H, PAD, PAD_MOBILE, TGAP, RGAP, WALL_H, DIFF, MULTS, REF_COLS, DESKTOP_SCALE,
+import { CW, CH, CH_MOBILE, PAD, PAD_MOBILE, TGAP, RGAP, DIFF, REF_COLS, DESKTOP_SCALE,
   GRID_TOP_RESERVE, TILE_ASPECT_RATIO, TILE_ASPECT_RATIO_MOBILE, GRID_BOTTOM_MARGIN, GRID_LAYER_Y,
   DRAGON_NORMAL_MAX_W, DRAGON_NORMAL_MAX_H, DRAGON_FIRE_MAX_W, DRAGON_FIRE_MAX_H,
-  WALL_OVERSHOOT_W, WALL_OVERSHOOT_H, WALL_OFFSET_X, WALL_OFFSET_Y, WALL_BOTTOM_OVERSHOOT_W, WALL_BOTTOM_OFFSET_Y, WALL_BOTTOM_H,
   DRAGON_BREATH_AMPLITUDE, DRAGON_BREATH_FREQ, DRAGON_Y_OFFSET, DRAGON_FIRE_Y_OFFSET,
-  DRAGON_GLOW_RADII, DRAGON_GLOW_X_OFFSET, DRAGON_GLOW_Y_OFFSET, DRAGON_GLOW_COLORS, DRAGON_GLOW_ALPHAS,
-  DRAGON_GLOW_STEPS, DRAGON_GLOW_GRADIENT_COLOR, DRAGON_GLOW_ALPHA_MIN, DRAGON_GLOW_ALPHA_MAX,
   EGG_SCALE_W, EGG_SCALE_H, EGG_Y_OFFSET, BAD_EGG_SCALE_W, BAD_EGG_SCALE_H,
-  BAD_EGG_Y_OFFSET, BAD_EGG_FLOAT_SPEED, BAD_EGG_FLOAT_AMP, BAD_EGG_ALPHA, BAD_EGG_TINT,
-  BAD_EGG_SHADOW_W, BAD_EGG_SHADOW_H, BAD_EGG_SHADOW_Y, BAD_EGG_SHADOW_ALPHA,
-  DRAGON_SPRITE_FRAMES, DRAGON_SPRITE_SPEED,
-  TOP_FLAME_W_EXT, TOP_FLAME_H, TOP_FLAME_Y_ANCHOR,
-  TOP_LIGHTING_W_EXT, TOP_LIGHTING_H_EXT, TOP_LIGHTING_Y_OFFSET,
-  FLAME_BORDER_W, FLAME_BORDER_LEFT_OFFSET, FLAME_BORDER_RIGHT_OFFSET, FLAME_BORDER_Y_OFFSET,
-  MOBILE_BREAKPOINT, PANEL_PX, PANEL_PY, PANEL_TAB_H, PANEL_TAB_W, PANEL_TAB_Y_OFFSET, PANEL_DIFF_H, PANEL_MID_H, PANEL_BOT_H,
+  BAD_EGG_Y_OFFSET, BAD_EGG_FLOAT_SPEED, BAD_EGG_FLOAT_AMP,
+  DRAGON_SPRITE_FRAMES,
+  PANEL_PX, PANEL_PY, PANEL_TAB_H, PANEL_TAB_W, PANEL_TAB_Y_OFFSET, PANEL_DIFF_H, PANEL_MID_H, PANEL_BOT_H,
   PANEL_ROW_GAP, PANEL_MID_GAP, PANEL_BOT_GAP, PANEL_Y_OFFSET,
   PANEL_LBL_COLOR, PANEL_GOLD_COLOR, PLAY_R, PLAY_BTN_Y_OFFSET, PLAY_LABEL_FONT, PLAY_AMT_FONT, PLAY_AUTO_FONT, PLAY_COIN_SIZE,
   PANEL_LBL_FONT, PANEL_AMT_FONT, PANEL_INNER_PX, PANEL_CARD_RADIUS, PANEL_CARD_BG,
-  PANEL_DIFF_RIGHT, PANEL_DIFF_TEXT_X_OFFSET, PANEL_BAL_AMT_X, PANEL_COIN_SIZE, PANEL_COIN_GAP, PANEL_BAL_COIN_X_OFFSET, PANEL_PROFIT_COIN_X_OFFSET, PANEL_BAL_AMT_RIGHT,
+  PANEL_DIFF_RIGHT, PANEL_DIFF_TEXT_X_OFFSET, PANEL_COIN_SIZE, PANEL_COIN_GAP, PANEL_PROFIT_COIN_X_OFFSET, PANEL_BAL_AMT_RIGHT,
   PANEL_BET_COIN_SIZE, PANEL_BET_COIN_X, PANEL_BET_AMT_X, PANEL_BET_AMT_FONT,
   PANEL_BET_LBL_Y, PANEL_BET_BOT_OFFSET, PANEL_BET_WARN_FONT, PANEL_BET_WARN_X, PANEL_BET_WARN_Y,
   PANEL_ARROW_UP_W, PANEL_ARROW_UP_H, PANEL_ARROW_DOWN_W, PANEL_ARROW_DOWN_H, PANEL_ARROW_RIGHT, PANEL_ARROW_UP_Y, PANEL_ARROW_DOWN_Y,
-  PANEL_PROFIT_LBL_Y, PANEL_PROFIT_LBL_SPACING, PANEL_PROFIT_MULT_RIGHT, PANEL_PROFIT_MULT_GAP, PANEL_PROFIT_AMT_FONT, PANEL_PROFIT_BOT_OFFSET, PANEL_PROFIT_COIN_GAP,
-PANEL_RANDOM_INNER_PX, PANEL_PROFIT_INNER_PX,
+  PANEL_PROFIT_LBL_Y, PANEL_PROFIT_LBL_SPACING, PANEL_PROFIT_MULT_RIGHT, PANEL_PROFIT_AMT_FONT, PANEL_PROFIT_BOT_OFFSET, PANEL_PROFIT_COIN_GAP,
+  PANEL_PROFIT_INNER_PX,
   RESULT_CARD_W, RESULT_CARD_H, RESULT_CARD_RADIUS, RESULT_MULT_FONT_SIZE, RESULT_AMT_FONT_SIZE,
   RESULT_COIN_SIZE, RESULT_DIVIDER_INSET, RESULT_DIVIDER_Y, RESULT_MULT_Y, RESULT_AMT_GAP,
   RESULT_Y_OFFSET, RESULT_POP_SPEED, RESULT_AUTO_DISMISS_MS,
@@ -34,20 +27,11 @@ PANEL_RANDOM_INNER_PX, PANEL_PROFIT_INNER_PX,
   TILE_OFFSET_X, TILE_OFFSET_Y, TILE_WIDTH, TILE_HEIGHT,
   MASK2_W, MASK2_H, MASK2_X, MASK2_Y, MASK2_ALPHA,
   WIN_OVERLAY_CANVAS_SCALE,
-  WIN_OVERLAY_CANVAS_OFFSET_X,
-  WIN_OVERLAY_CANVAS_OFFSET_Y,
-  WIN_OVERLAY_MOBILE_CANVAS_OFFSET_X,
-  WIN_OVERLAY_MOBILE_CANVAS_OFFSET_Y,
-  WIN_PIXI_COLOR_FROM,
-  WIN_PIXI_COLOR_TO,
-  WIN_PIXI_MULT_SIZE,
-  WIN_PIXI_AMT_SIZE,
-  WIN_PIXI_COIN_SIZE,
-  WIN_PIXI_ROW_GAP,
-  WIN_PIXI_Y,
-  WIN_PIXI_MOBILE_Y,
-  WIN_PIXI_X_OFFSET,
-  WIN_PIXI_MOBILE_X_OFFSET,
+  WIN_OVERLAY_CANVAS_OFFSET_X, WIN_OVERLAY_CANVAS_OFFSET_Y,
+  WIN_OVERLAY_MOBILE_CANVAS_OFFSET_X, WIN_OVERLAY_MOBILE_CANVAS_OFFSET_Y,
+  WIN_PIXI_COLOR_FROM, WIN_PIXI_COLOR_TO,
+  WIN_PIXI_MULT_SIZE, WIN_PIXI_AMT_SIZE, WIN_PIXI_COIN_SIZE, WIN_PIXI_ROW_GAP,
+  WIN_PIXI_Y, WIN_PIXI_MOBILE_Y, WIN_PIXI_X_OFFSET, WIN_PIXI_MOBILE_X_OFFSET,
   MOBILE_BREAKPOINT,
 } from '../constants';
 
@@ -96,7 +80,6 @@ export function usePixiGame(
   const tileObjsRef = useRef<TileObjRow[]>([]);
   const particlesRef = useRef<PIXI.Graphics[]>([]);
   const texRef = useRef<Record<string, PIXI.Texture>>({});
-  const dragonGifBufRef = useRef<ArrayBuffer | null>(null);
   const dragonFramesRef = useRef<PIXI.Texture[]>([]);
   const resultOverlayRef = useRef<PIXI.Container | null>(null);
   const winInfoRef = useRef<PIXI.Container | null>(null);
@@ -451,7 +434,6 @@ export function usePixiGame(
     });
     hit.on('pointerover', () => {
       const st = getStateRef.current();
-      const store = useGameStore.getState();
       if (autoTabActiveRef.current) {
         // No hover effect in auto tab
         return;
@@ -462,7 +444,6 @@ export function usePixiGame(
     });
     hit.on('pointerout', () => {
       const st = getStateRef.current();
-      const store = useGameStore.getState();
       if (autoTabActiveRef.current) {
         // No hover effect in auto tab
         return;
@@ -574,7 +555,6 @@ export function usePixiGame(
     revealed: Record<number, Record<number, TileContent>>
   ) => {
     const tileObjs = tileObjsRef.current;
-    const mults = MULTS[diff];
     for (let r = 0; r < tileObjs.length; r++) {
       if (!tileObjs[r]) continue;
       const isCur = gstate === 'playing' && r === curRow;
@@ -1049,8 +1029,6 @@ export function usePixiGame(
     const cx = L.hPad + L.offsetX + c * (L.tileW + TGAP) + L.tileW / 2;
     const cy = L.gridY + (L.rows - 1 - r) * (L.tileH + RGAP) + L.tileH / 2 + TILE_OFFSET_Y;
     const fireColors = [0xff0000, 0xff2200, 0xff4400, 0xff6600, 0xff8800, 0xcc0000];
-    const emberColors = [0xff3300, 0xff5500, 0xff7700, 0xdd2200];
-
     const addP = (x: number, y: number, vx: number, vy: number, col: number, size: number, alpha: number, decay: number) => {
       const pg = new PIXI.Graphics() as any;
       pg.circle(0, 0, size).fill({ color: col, alpha });
@@ -1293,8 +1271,8 @@ export function usePixiGame(
           const rowContainer = new PIXI.Container();
           rowContainer.addChild(amtText);
           const TEX = texRef.current;
-          if (TEX.gcoin) {
-            const coin = new PIXI.Sprite(TEX.gcoin);
+          if (TEX.coin) {
+            const coin = new PIXI.Sprite(TEX.coin);
             coin.width = WIN_PIXI_COIN_SIZE; coin.height = WIN_PIXI_COIN_SIZE;
             coin.anchor.set(0, 0.5);
             coin.x = amtText.width + 6;
@@ -1556,6 +1534,7 @@ export function usePixiGame(
       bet_down_bg:   BASE+'/bet-down-bg.png',
       total_profit_bg: BASE+'/total-profit-bg.png',
       gcoin:           BASE+'/gcoin.png',
+      coin:            BASE+'/Coins.png',
       tower_border:    BASE+'/tower-border.png',
       tower_frame:     BASE+'/dr-tower-v2.png',
       top_lighting:    BASE+'/top-lighting.png',
@@ -2117,8 +2096,6 @@ export function usePixiGame(
     insuffText.visible = false;
     betCard.addChild(insuffText);
 
-    const parseFmt = (s: string) => parseFloat(s.replace(/,/g, '')) || 0;
-
     const upArrow = makeArrowBtn(PANEL_ARROW_UP_Y, '▲', PANEL_ARROW_UP_W, PANEL_ARROW_UP_H, () => {
       const cur = useGameStore.getState().bet;
       const bal = useGameStore.getState().balance;
@@ -2399,7 +2376,6 @@ export function usePixiGame(
     // ── Row 4: Auto Settings Panel (hidden by default) ─────────
     const AP_GAP = 6;
     const AP_CARD_H = 52;
-    const AP_BTN_H = 52;
     const AP_ADV_ROW_H = 66;
     const AP_STOP_H = 60;
     const autoPanel = new PIXI.Container();
@@ -3050,8 +3026,6 @@ export function usePixiGame(
       slVal.text = a.stopLoss === 0 ? '0' : `${cs}${a.stopLoss}`;
       slDownA.alpha = a.stopLoss === 0 ? 0.3 : 1;
       slDownA.eventMode = a.stopLoss === 0 ? 'none' : 'static';
-      const running = gs.autoRunning;
-      const hasP = gs.autoPattern.some((c: number | null) => c !== null);
       // Session profit — disabled for now
       sessionCard.visible = false;
       // No pattern warning (disabled)
