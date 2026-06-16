@@ -1241,6 +1241,7 @@ export function usePixiGame(
           const cx = CW / 2 + xOff;
 
           const container = new PIXI.Container();
+          container.eventMode = 'none';
 
           const makeGrad = () => new PIXI.FillGradient({
             type: 'linear',

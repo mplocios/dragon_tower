@@ -567,9 +567,13 @@ const DragonTower: React.FC = () => {
               }, 500);
             }
           } else {
+            stepInFlightRef.current = false;
+            gs().setPlayLock(false);
             pixiGame.refreshGrid(s.diff, gs().gstate, nextRow, gs().revealed);
           }
         } else {
+          stepInFlightRef.current = false;
+          gs().setPlayLock(false);
           pixiGame.refreshGrid(s.diff, gs().gstate, s.curRow, gs().revealed);
         }
         stepInFlightRef.current = false;
