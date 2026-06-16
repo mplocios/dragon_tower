@@ -51,7 +51,7 @@ export const GRID_LAYER_Y = -20;
 
 // ─── Tower Frame Image ─────────────────────────────────────────────
 /** Tower frame image x-offset (positive = right) */
-export const TOWER_OFFSET_X = 24;
+export const TOWER_OFFSET_X = 22;
 /** Tower frame image y-offset (positive = down) */
 export const TOWER_OFFSET_Y = -270;
 /** Extra width added to tower image beyond the frame (px per side) */
