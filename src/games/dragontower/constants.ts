@@ -241,7 +241,7 @@ export const MASK2_W = 520;
 /** Overlay image height in canvas units (CH = 780) */
 export const MASK2_H = 565;
 /** Overlay image x position */
-export const MASK2_X = 0;
+export const MASK2_X = -2;
 /** Overlay image y position */
 export const MASK2_Y = 60;
 /** Overlay image alpha (0–1) */
