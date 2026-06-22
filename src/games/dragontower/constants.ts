@@ -490,3 +490,8 @@ export const MULT_DISPLAY_Y_FACTOR = 0.32;
 // ─── Vignette ───────────────────────────────────────────────────────
 /** Vignette gradient stop positions as fractions of CH */
 export const VIGNETTE_STOPS = [0.58, 0.42, 0.15] as const;
+
+// ─── Error Modal Dragon ────────────────────────────────────────────
+export const ERROR_DRAGON_WIDTH = 260;
+export const ERROR_DRAGON_TOP = -130;
+export const ERROR_DRAGON_LEFT = "50%";

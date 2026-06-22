@@ -24,7 +24,9 @@ function generateMap(diff: Difficulty): number[][] {
 }
 
 export function setWsMessageHandler(_handler: (data: any) => void) {}
+export function setWsErrorHandler(_handler: (reason: string) => void) {}
 export function connectWebSocket(_gameToken: string) {}
+export function disconnectWebSocket() {}
 
 export async function joinGame(_gameToken: string) {
   return {

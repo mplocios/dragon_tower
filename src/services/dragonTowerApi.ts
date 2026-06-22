@@ -3,19 +3,48 @@ const GAME_ID = import.meta.env.VITE_GAME_ID as string;
 const WS_URL = import.meta.env.VITE_WS_SERVER_URL as string;
 
 let ws: WebSocket | null = null;
+let wsToken: string | null = null;
+let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+let reconnectAttempts = 0;
+const MAX_RECONNECT_ATTEMPTS = 5;
+const RECONNECT_BASE_DELAY = 2000;
+
 type WsMessageHandler = (data: any) => void;
+type WsErrorHandler = (reason: string) => void;
 let onWsMessage: WsMessageHandler | null = null;
+let onWsError: WsErrorHandler | null = null;
 
 export function setWsMessageHandler(handler: WsMessageHandler) {
   onWsMessage = handler;
 }
 
+export function setWsErrorHandler(handler: WsErrorHandler) {
+  onWsError = handler;
+}
+
+function attemptReconnect() {
+  if (reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
+    onWsError?.("Connection lost. Please refresh.");
+    return;
+  }
+  const delay = RECONNECT_BASE_DELAY * Math.pow(1.5, reconnectAttempts);
+  reconnectAttempts++;
+  reconnectTimer = setTimeout(() => {
+    if (wsToken) {
+      ws = null;
+      connectWebSocket(wsToken);
+    }
+  }, delay);
+}
+
 export function connectWebSocket(gameToken: string) {
   if (ws) return;
+  wsToken = gameToken;
 
   ws = new WebSocket(WS_URL);
 
   ws.onopen = () => {
+    reconnectAttempts = 0;
     ws!.send(JSON.stringify({
       type: "init",
       instanceId: GAME_ID,
@@ -31,12 +60,25 @@ export function connectWebSocket(gameToken: string) {
     } catch { /* ignore non-JSON */ }
   };
 
-  ws.onerror = (event) => {
+  ws.onerror = () => {
+    onWsError?.("Connection error. Reconnecting...");
   };
 
   ws.onclose = (event) => {
     ws = null;
+    if (event.code !== 1000) {
+      attemptReconnect();
+    }
   };
+}
+
+export function disconnectWebSocket() {
+  if (reconnectTimer) clearTimeout(reconnectTimer);
+  reconnectAttempts = MAX_RECONNECT_ATTEMPTS;
+  if (ws) {
+    ws.close(1000);
+    ws = null;
+  }
 }
 
 function baseHeaders(gameToken: string): HeadersInit {

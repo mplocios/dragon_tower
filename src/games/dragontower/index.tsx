@@ -32,6 +32,7 @@ const {
   cashoutGame,
   connectWebSocket,
   setWsMessageHandler,
+  setWsErrorHandler,
 } = TEST_MODE ? testApiModule : realApi;
 import ErrorModal from "../../components/ErrorModal";
 import {
@@ -96,7 +97,7 @@ const DragonTower: React.FC = () => {
     const token = params.get("gameToken") || (TEST_MODE ? "test" : "");
 
     if (!token) {
-      useSessionStore.getState().setError("Error upon load. Please try again.");
+      useSessionStore.getState().setError("Unable to start the game. Please try again later.");
       return;
     }
 
@@ -123,6 +124,9 @@ const DragonTower: React.FC = () => {
           useSessionStore.getState().setCurrencySign(userData.CurrencySign);
         }
         connectWebSocket(token);
+        setWsErrorHandler((reason: string) => {
+          setApiError(reason);
+        });
         setWsMessageHandler((msg: any) => {
           if (msg?.type === "shutdown") {
             setApiError("Session expired.");
