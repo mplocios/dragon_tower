@@ -664,17 +664,17 @@ body { margin: 0; padding: 0; font-display: swap; }
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #EAFF00;
+  background: #0b1821;
   cursor: pointer;
-  border: 2px solid #192b37;
+  border: 4px solid #EAFF00;
 }
 .sp-range::-moz-range-thumb {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #EAFF00;
+  background: #0b1821;
   cursor: pointer;
-  border: 2px solid #192b37;
+  border: 4px solid #EAFF00;
 }
 
 .sp-spacer { flex: 1; }

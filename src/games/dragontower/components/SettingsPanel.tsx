@@ -387,7 +387,9 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({ open, onClose, onDiffChan
         </div>
         {localSound && (
           <div className="sp-slider-group">
-            <span className="sp-slider-icon">&#x1F50A;</span>
+            <span className="sp-slider-icon">
+              <img src={`${import.meta.env.BASE_URL}assets/valume-icon.png`} alt="" style={{ width: 18, height: 18 }} />
+            </span>
             <input
               className="sp-range"
               type="range"
