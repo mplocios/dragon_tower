@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { FullscreenGame } from "./screens/FullscreenGame";
 import { Dragon } from "./screens/Dragon";
+import { GameLoader } from "./screens/GameLoader";
 
 createRoot(document.getElementById("app") as HTMLElement).render(
   <StrictMode>
@@ -10,6 +11,7 @@ createRoot(document.getElementById("app") as HTMLElement).render(
       <Routes>
         <Route path="/" element={<FullscreenGame />} />
         <Route path="/play" element={<Dragon />} />
+        <Route path="/game" element={<GameLoader />} />
       </Routes>
     </BrowserRouter>
   </StrictMode>,
