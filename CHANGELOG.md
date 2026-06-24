@@ -16,6 +16,9 @@
 - Settings panel scrollbar moved to panel edge
 - Hidden "Favorite" text label on mobile
 
+### Improved
+- Background sound now fades smoothly on win/lose/place bet instead of abrupt volume changes
+
 ### Fixed
 - PiP draw loop throttled to 30fps to reduce lag in non-test mode
 - Reduced aggressive negative canvas margins on mobile to fix tower overlapping at top

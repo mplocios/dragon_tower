@@ -1376,15 +1376,40 @@ export function usePixiGame(
     }
   }, []);
 
-  // ─── Duck / restore bg volume helpers ─────────────────────
+  // ─── Duck / restore bg volume helpers (smooth fade) ────────
+  const bgFadeRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const clearBgFade = () => { if (bgFadeRef.current) { clearInterval(bgFadeRef.current); bgFadeRef.current = null; } };
+  const fadeBgTo = (target: number, duration = 300) => {
+    clearBgFade();
+    const audio = normalBgSoundRef.current;
+    if (!audio) return;
+    const globalVol = useGameStore.getState().volume / 100;
+    const dest = globalVol * target;
+    const start = audio.volume;
+    const diff = dest - start;
+    if (Math.abs(diff) < 0.001) { audio.volume = dest; return; }
+    const steps = Math.max(1, Math.round(duration / 16));
+    let step = 0;
+    bgFadeRef.current = setInterval(() => {
+      step++;
+      if (step >= steps || !normalBgSoundRef.current) {
+        if (normalBgSoundRef.current) normalBgSoundRef.current.volume = Math.max(0, Math.min(1, dest));
+        clearBgFade();
+        return;
+      }
+      const t = step / steps;
+      const eased = t * t * (3 - 2 * t);
+      normalBgSoundRef.current!.volume = Math.max(0, Math.min(1, start + diff * eased));
+    }, 16);
+  };
   const duckBg = (level = 0.08) => {
     if (bgResumeTimerRef.current) { clearTimeout(bgResumeTimerRef.current); bgResumeTimerRef.current = null; }
-    if (normalBgSoundRef.current) normalBgSoundRef.current.volume = (useGameStore.getState().volume / 100) * level;
+    fadeBgTo(level, 200);
   };
   const restoreBgAfter = (ms: number) => {
     if (bgResumeTimerRef.current) { clearTimeout(bgResumeTimerRef.current); bgResumeTimerRef.current = null; }
     bgResumeTimerRef.current = setTimeout(() => {
-      if (normalBgSoundRef.current) normalBgSoundRef.current.volume = (useGameStore.getState().volume / 100) * 0.5;
+      fadeBgTo(0.5, 400);
       bgResumeTimerRef.current = null;
     }, ms);
   };
