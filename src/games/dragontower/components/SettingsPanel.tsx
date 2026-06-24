@@ -117,6 +117,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({ open, onClose, onDiffChan
           <button className="sp-close" onClick={onClose}>&times;</button>
         </div>
 
+        <div className="sp-body">
         <div className="sp-section-label">BET SETTINGS</div>
 
         {/* Auto Play */}
@@ -433,6 +434,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({ open, onClose, onDiffChan
         <div className="sp-spacer" />
 
         <button className="sp-apply" onClick={handleApply}>Apply Settings</button>
+        </div>{/* sp-body */}
         </div>{/* sp-panel-inner */}
       </div>
     </>

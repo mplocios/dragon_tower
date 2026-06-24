@@ -43,7 +43,12 @@ import {
   loadBalance,
   saveHistoryEntry,
   loadHistory,
+  loadSettings,
 } from "./utils/session";
+import {
+  isFavorite as checkFavorite,
+  toggleFavorite,
+} from "../../utils/session";
 import "./styles/dragontower.css";
 import pkgJson from "../../../package.json";
 
@@ -74,8 +79,9 @@ const DragonTower: React.FC = () => {
   // ── Session init (token check + join API) ─────────────────
   const [betRaw, setBetRaw] = useState("");
   const betEditingRef = useRef(false);
-  const [favActive, setFavActive] = useState(false);
+  const [favActive, setFavActive] = useState(() => checkFavorite());
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [theaterMode, setTheaterMode] = useState(() => sessionStorage.getItem("dt-theater") === "1");
   const [sessionReady, setSessionReady] = useState(false);
   const [wsReady, setWsReady] = useState(false);
   const [mapReady, setMapReady] = useState(false);
@@ -1421,10 +1427,21 @@ const DragonTower: React.FC = () => {
   }, [sessionReady, wsReady]);
 
   // ── Dismiss external loading when fully loaded ──────────
+  const autoResumedRef = useRef(false);
   useEffect(() => {
     if (fullyLoaded) {
       useSessionStore.getState().setLoading(false);
       pixiGame.playNormalBgSound();
+
+      if (!autoResumedRef.current) {
+        autoResumedRef.current = true;
+        const saved = loadSettings();
+        if (saved.autoRunning && !gs().autoRunning) {
+          setTimeout(() => {
+            autoToggleCbRef.current();
+          }, 300);
+        }
+      }
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fullyLoaded]); // pixiGame intentionally omitted — must only fire once
@@ -1646,24 +1663,37 @@ const DragonTower: React.FC = () => {
   const origIframeStyleRef = useRef<string>("");
 
   const toggleFullscreen = useCallback(() => {
-    setIsFullscreen((prev) => {
-      const next = !prev;
-      try {
-        const frame = window.frameElement as HTMLElement | null;
-        if (frame) {
-          if (next) {
-            origIframeStyleRef.current = frame.getAttribute("style") ?? "";
-            frame.style.cssText =
-              "position:fixed !important;inset:0 !important;width:100vw !important;height:100vh !important;z-index:999999 !important;border:none !important;";
-          } else {
-            frame.style.cssText = origIframeStyleRef.current;
-          }
+    const el = document.getElementById("dragon-app");
+    if (!el) return;
+    if (!document.fullscreenElement) {
+      el.requestFullscreen().catch(() => {
+        setIsFullscreen((prev) => {
+          const next = !prev;
+          try {
+            const frame = window.frameElement as HTMLElement | null;
+            if (frame) {
+              if (next) {
+                origIframeStyleRef.current = frame.getAttribute("style") ?? "";
+                frame.style.cssText =
+                  "position:fixed !important;inset:0 !important;width:100vw !important;height:100vh !important;z-index:999999 !important;border:none !important;";
+              } else {
+                frame.style.cssText = origIframeStyleRef.current;
+              }
+              return next;
+            }
+          } catch (_) {}
           return next;
-        }
-      } catch (_) {}
-      // Standalone fallback — dt-fullscreen CSS class handles it
-      return next;
-    });
+        });
+      });
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
+  }, []);
+
+  useEffect(() => {
+    const onFs = () => setIsFullscreen(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", onFs);
+    return () => document.removeEventListener("fullscreenchange", onFs);
   }, []);
 
   // ── Parent ↔ Game postMessage API ────────────────────
@@ -1764,7 +1794,7 @@ const DragonTower: React.FC = () => {
   return (
     <div
       id="dragon-app"
-      className={isFullscreen ? "dt-fullscreen" : ""}
+      className={`${isFullscreen ? "dt-fullscreen" : ""}${theaterMode ? " dt-theater" : ""}`}
       style={{ position: "relative" }}
     >
       {sessionError && <ErrorModal message={sessionError} />}
@@ -2021,78 +2051,230 @@ const DragonTower: React.FC = () => {
               </div>
             </div>
             <div className="bn-right">
-              <button className="bn-icon-btn" title="Theater Mode">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                  <rect
-                    x="1.5"
-                    y="3.5"
-                    width="13"
-                    height="9"
-                    rx="1.5"
-                    stroke="#8899aa"
-                    strokeWidth="1.3"
-                  />
-                </svg>
-              </button>
-              <button className="bn-icon-btn" title="Picture in Picture">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                  <rect
-                    x="1.5"
-                    y="2.5"
-                    width="13"
-                    height="11"
-                    rx="1.5"
-                    stroke="#8899aa"
-                    strokeWidth="1.3"
-                  />
-                  <rect
-                    x="8"
-                    y="7"
-                    width="6"
-                    height="5"
-                    rx="1"
-                    fill="#8899aa"
-                  />
-                </svg>
+              <button
+                className={`bn-icon-btn${theaterMode ? " bn-icon-btn-active" : ""}`}
+                data-tooltip={theaterMode ? "Exit Theater" : "Theater Mode"}
+                onClick={() => {
+                  setTheaterMode((v) => {
+                    const next = !v;
+                    sessionStorage.setItem("dt-theater", next ? "1" : "0");
+                    return next;
+                  });
+                }}
+              >
+                <img src={`${import.meta.env.BASE_URL}assets/theater.png`} alt="" width="16" height="16" />
               </button>
               <button
                 className="bn-icon-btn"
-                title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
+                data-tooltip="Picture in Picture"
+                onClick={async () => {
+                  const gameCanvas = canvasWrapRef.current?.querySelector("canvas");
+                  if (!gameCanvas) return;
+
+                  const w = 360;
+                  const tbH = 44;
+                  const bbH = 40;
+                  const bbBtnH = 40;
+                  const bnH = 38;
+                  const pad = 6;
+                  const controlsH = bbH + 6 + bbBtnH + 6 + bnH;
+
+                  const gcW = gameCanvas.width;
+                  const gcH = gameCanvas.height;
+                  const baseScale = (w - pad * 2) / gcW;
+                  const baseScaledH = Math.round(gcH * baseScale);
+                  const h = tbH + baseScaledH + pad;
+
+                  const pipCanvas = document.createElement("canvas");
+                  const dpr = 2;
+                  pipCanvas.width = w * dpr;
+                  pipCanvas.height = h * dpr;
+                  const ctx = pipCanvas.getContext("2d")!;
+                  ctx.scale(dpr, dpr);
+
+                  const base = import.meta.env.BASE_URL || "/";
+                  const loadImg = (p: string) => { const i = new Image(); i.src = `${base}assets/dragontower/images/${p}`; return i; };
+                  const bgImg = loadImg("dr_tower_bg_v2.png");
+                  const logoImg = loadImg("dragon-tower-icon-header.png");
+                  const coinImg = loadImg("Coins.png");
+                  const settingImg = loadImg("dr-setting-btn.png");
+                  const betBgImg = loadImg("bet-btm-bar-bg.png");
+                  const spartanImg = loadImg("spartan-icon.png");
+
+                  let running = true;
+                  let lastDrawTime = 0;
+                  const frameInterval = 1000 / 30;
+
+                  const draw = (now: number = 0) => {
+                    if (!running) return;
+                    if (now - lastDrawTime < frameInterval) {
+                      requestAnimationFrame(draw);
+                      return;
+                    }
+                    lastDrawTime = now;
+                    const s = gs();
+                    const sign = useSessionStore.getState().currencySign || "$";
+
+                    // ── Full background ──
+                    ctx.fillStyle = "#02131b";
+                    ctx.fillRect(0, 0, w, h);
+
+                    // ── Game panel bg (covers everything below top bar) ──
+                    const gpY = tbH;
+                    const gpH = h - tbH;
+                    const gpW = w - pad * 2;
+                    if (bgImg.complete) {
+                      ctx.save();
+                      ctx.beginPath();
+                      ctx.roundRect(pad, gpY, gpW, gpH, 10);
+                      ctx.clip();
+                      ctx.drawImage(bgImg, pad, gpY, gpW, gpH);
+                      ctx.restore();
+                    }
+
+                    // ── Top bar ──
+                    if (logoImg.complete) ctx.drawImage(logoImg, 10, 8, 26, 26);
+                    ctx.font = "bold 13px Poppins, sans-serif";
+                    ctx.fillStyle = "#e2e8f0";
+                    ctx.textAlign = "left";
+                    ctx.textBaseline = "middle";
+                    ctx.fillText("Dragon Tower", 42, tbH / 2);
+                    const balText = s.balance.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    ctx.font = "600 12px Poppins, sans-serif";
+                    ctx.fillStyle = "#e2e8f0";
+                    ctx.textAlign = "right";
+                    if (coinImg.complete) ctx.drawImage(coinImg, w - 12 - ctx.measureText(balText).width - 22, tbH / 2 - 8, 16, 16);
+                    ctx.fillText(balText, w - 12, tbH / 2);
+
+                    // ── Live game canvas (replicate CSS scale on win) ──
+                    const isWin = gameCanvas.style.transform.includes("scale");
+                    const gcScale = isWin ? 0.8 : 1;
+                    const drawW = gpW * gcScale;
+                    const drawH = baseScaledH * gcScale;
+                    const drawX = pad + (gpW - drawW) / 2;
+                    ctx.drawImage(gameCanvas, drawX, gpY, drawW, drawH);
+
+                    // ── Controls overlaid from bottom ──
+                    const bnY = h - pad - bnH;
+                    const betBtnY = bnY - 6 - bbBtnH;
+                    const betRowY = betBtnY - 6 - bbH;
+                    const inset = pad + 10;
+                    const innerW = gpW - 20;
+
+                    // Multiplier overlay (above bet row)
+                    if (s.gstate === "playing" && s.curRow > 0) {
+                      ctx.font = "bold 16px Poppins, sans-serif";
+                      ctx.fillStyle = "#eaff00";
+                      ctx.textAlign = "center";
+                      ctx.textBaseline = "middle";
+                      ctx.fillText(`${s.curMult.toFixed(2)}x  ${sign}${s.curWin.toFixed(2)}`, w / 2, betRowY - 18);
+                    }
+
+                    // ── Bet input row ──
+                    const sBtn = 34;
+                    if (settingImg.complete) ctx.drawImage(settingImg, inset, betRowY + (bbH - sBtn) / 2, sBtn, sBtn);
+                    const biX = inset + sBtn + 6;
+                    const biW = innerW - sBtn - 6;
+                    if (betBgImg.complete) {
+                      ctx.drawImage(betBgImg, biX, betRowY, biW, bbH);
+                    } else {
+                      ctx.fillStyle = "#1a191d";
+                      ctx.beginPath();
+                      ctx.roundRect(biX, betRowY, biW, bbH, 10);
+                      ctx.fill();
+                    }
+                    if (coinImg.complete) ctx.drawImage(coinImg, biX + 8, betRowY + (bbH - 16) / 2, 16, 16);
+                    ctx.font = "600 14px Poppins, sans-serif";
+                    ctx.fillStyle = "#ffffff";
+                    ctx.textAlign = "left";
+                    ctx.textBaseline = "middle";
+                    ctx.fillText(s.bet.toFixed(2), biX + 28, betRowY + bbH / 2);
+                    // 0.5x / 2x as pill buttons
+                    const modY = betRowY + 5;
+                    const modH = bbH - 10;
+                    const modW = 32;
+                    const mod2X = biX + biW - modW - 5;
+                    const modHalfX = mod2X - modW - 4;
+                    ctx.fillStyle = "rgba(255,255,255,0.08)";
+                    ctx.beginPath(); ctx.roundRect(modHalfX, modY, modW, modH, 6); ctx.fill();
+                    ctx.beginPath(); ctx.roundRect(mod2X, modY, modW, modH, 6); ctx.fill();
+                    ctx.font = "600 11px Poppins, sans-serif";
+                    ctx.fillStyle = "#a0b8c8";
+                    ctx.textAlign = "center";
+                    ctx.fillText("0.5x", modHalfX + modW / 2, betRowY + bbH / 2);
+                    ctx.fillText("2x", mod2X + modW / 2, betRowY + bbH / 2);
+
+                    // ── Place Bet / Cash Out ──
+                    ctx.fillStyle = "#eaff00";
+                    ctx.beginPath();
+                    ctx.roundRect(inset, betBtnY, innerW, bbBtnH, 10);
+                    ctx.fill();
+                    ctx.font = "bold 15px Poppins, sans-serif";
+                    ctx.fillStyle = "#111100";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    if (s.autoRunning) {
+                      ctx.fillText("Stop", w / 2, betBtnY + bbBtnH / 2);
+                    } else if (s.gstate === "playing" && s.curRow > 0) {
+                      ctx.fillText("Cash Out", w / 2, betBtnY + bbBtnH / 2);
+                    } else {
+                      ctx.fillText("Place Bet", w / 2, betBtnY + bbBtnH / 2);
+                    }
+
+                    // ── Bottom navbar ──
+                    ctx.fillStyle = "rgba(255,255,255,0.05)";
+                    ctx.beginPath();
+                    ctx.roundRect(pad, bnY, gpW, bnH, [0, 0, 10, 10]);
+                    ctx.fill();
+                    if (spartanImg.complete) ctx.drawImage(spartanImg, pad + 10, bnY + 5, 26, 26);
+                    ctx.font = "bold 10px Poppins, sans-serif";
+                    ctx.fillStyle = "#e2e8f0";
+                    ctx.textAlign = "left";
+                    ctx.textBaseline = "top";
+                    ctx.fillText("SPARTAN ORIGINALS", pad + 42, bnY + 5);
+                    ctx.font = "500 9px Poppins, sans-serif";
+                    ctx.fillStyle = "#5a6a7a";
+                    ctx.fillText("● 20,502 PLAYING", pad + 42, bnY + 19);
+
+                    requestAnimationFrame(draw);
+                  };
+                  draw();
+
+                  const stream = pipCanvas.captureStream(30);
+                  const video = document.createElement("video");
+                  video.muted = true;
+                  video.playsInline = true;
+                  video.width = w * dpr;
+                  video.height = h * dpr;
+                  video.srcObject = stream;
+                  await video.play();
+                  await (video as any).requestPictureInPicture();
+                  document.getElementById("dragon-app")?.classList.add("dt-pip-active");
+                  video.addEventListener("leavepictureinpicture", () => {
+                    running = false;
+                    document.getElementById("dragon-app")?.classList.remove("dt-pip-active");
+                  });
+                }}
+              >
+                <img src={`${import.meta.env.BASE_URL}assets/PiP.png`} alt="" width="16" height="16" />
+              </button>
+              <button
+                className={`bn-icon-btn${isFullscreen ? " bn-icon-btn-active" : ""}`}
+                data-tooltip={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
                 onClick={toggleFullscreen}
               >
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                  {isFullscreen ? (
-                    <path
-                      d="M6 2v4H2M10 2v4h4M2 10h4v4M14 10h-4v4"
-                      stroke="#ffffff"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  ) : (
-                    <path
-                      d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"
-                      stroke="#8899aa"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  )}
-                </svg>
+                <img src={`${import.meta.env.BASE_URL}assets/fullscreen.png`} alt="" width="16" height="16" />
               </button>
               <button
                 className={`bn-fav${favActive ? " bn-fav-active" : ""}`}
-                onClick={() => setFavActive((v) => !v)}
+                data-tooltip={favActive ? "Unfavorite" : "Add to Favorites"}
+                onClick={() => {
+                  const next = toggleFavorite();
+                  setFavActive(next);
+                }}
               >
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-                  <path
-                    d="M8 14s-5.5-3.5-5.5-7.5A3.5 3.5 0 0 1 8 4a3.5 3.5 0 0 1 5.5 2.5C13.5 10.5 8 14 8 14z"
-                    stroke={favActive ? "#ff6b9d" : "#8899aa"}
-                    strokeWidth="1.3"
-                    fill={favActive ? "#ff6b9d" : "none"}
-                  />
-                </svg>
-                <span>Favorite</span>
+                <img src={`${import.meta.env.BASE_URL}assets/${favActive ? "favorite-red" : "favorite"}.png`} alt="" width="14" height="14" />
+                <span className="bn-fav-label">Favorite</span>
               </button>
             </div>
           </div>

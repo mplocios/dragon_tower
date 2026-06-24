@@ -20,6 +20,17 @@ body { margin: 0; padding: 0; font-display: swap; }
   border-radius: 0 !important;
 }
 
+/* Theater mode: hides top bar and expands game area */
+#dragon-app.dt-theater #top-bar { display: none; }
+#dragon-app.dt-theater #game-panel { min-height: 100%; }
+#dragon-app.dt-theater #bottom-navbar { background: rgb(0 0 0 / 60%); }
+
+#dragon-app.dt-pip-active #top-bar,
+#dragon-app.dt-pip-active #game-panel-outer,
+#dragon-app.dt-pip-active #bottom-navbar { visibility: hidden; }
+#dragon-app.dt-pip-active { background: #02131b; }
+
+
 #dragon-app {
   display: flex;
   flex-direction: column;
@@ -159,6 +170,7 @@ body { margin: 0; padding: 0; font-display: swap; }
   gap: 8px;
 }
 .bn-icon-btn {
+  position: relative;
   width: 34px;
   height: 34px;
   display: flex;
@@ -173,7 +185,11 @@ body { margin: 0; padding: 0; font-display: swap; }
   transition: opacity 0.15s;
 }
 .bn-icon-btn:hover { opacity: 0.8; }
+.bn-icon-btn-active svg rect,
+.bn-icon-btn-active svg path { stroke: #ffffff; }
+.bn-icon-btn-active svg rect[fill] { fill: #ffffff; }
 .bn-fav {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -192,6 +208,33 @@ body { margin: 0; padding: 0; font-display: swap; }
 }
 .bn-fav:hover { opacity: 0.8; }
 .bn-fav-active { color: #ffffff; }
+
+/* Tooltips for bottom navbar buttons */
+.bn-icon-btn[data-tooltip]::after,
+.bn-fav[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1a191d;
+  color: #e2e8f0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 5px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  z-index: 100;
+}
+.bn-icon-btn[data-tooltip]:hover::after,
+.bn-fav[data-tooltip]:hover::after {
+  opacity: 1;
+}
 
 #left-panel {
   display: none;
@@ -338,7 +381,7 @@ body { margin: 0; padding: 0; font-display: swap; }
   padding: 20px 18px;
   font-family: 'Poppins', sans-serif;
   color: #e2e8f0;
-  overflow-y: auto;
+  overflow: hidden;
   border-radius: 16px;
   /* closed: content slides out left */
   transform: translateX(-100%);
@@ -374,11 +417,27 @@ body { margin: 0; padding: 0; font-display: swap; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: -20px -18px 20px;
+  margin: -20px -18px 0;
   padding: 16px 18px;
   background: #192b37;
   border-radius: 16px 16px 0 0;
+  flex-shrink: 0;
 }
+.sp-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-top: 20px;
+  margin: 0 -18px;
+  padding-left: 18px;
+  padding-right: 18px;
+}
+.sp-body::-webkit-scrollbar { width: 3px; }
+.sp-body::-webkit-scrollbar-track { background: transparent; }
+.sp-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 99px; }
+.sp-body::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.3); }
 .sp-title {
   font-size: 14px;
   font-weight: 700;
@@ -940,15 +999,16 @@ body { margin: 0; padding: 0; font-display: swap; }
     justify-content: center;
   }
   .bn-logo { display: none; }
+  .bn-fav-label { display: none; }
    #canvas-wrap canvas {
-    margin-top: -70px;
+    margin-top: -25px;
     transition-duration: 0.5;
     scale:0.9
   }
 }
 @media (max-width: 458px) {
   #canvas-wrap canvas {
-    margin-top: -40px;
+    margin-top: -15px;
     transition-duration: 0.5;
     /* scale:1 */
   }
@@ -961,14 +1021,14 @@ body { margin: 0; padding: 0; font-display: swap; }
     border-radius: 10px;
   } */
   #canvas-wrap {
-    margin-top: -50px;
+    margin-top: -20px;
     width: 100% !important;
     padding: 0 10px !important;
     transition-duration: 0.5;
-    
+
   }
   #canvas-wrap canvas {
-    margin-top: -100px;
+    margin-top: -40px;
     transition-duration: 0.5;
     width:100%;
     scale:1
@@ -982,7 +1042,7 @@ body { margin: 0; padding: 0; font-display: swap; }
 @media (max-width: 424px) {
 
   #canvas-wrap {
-    margin-top: -200px;
+    margin-top: -80px;
   }
   #canvas-wrap canvas {
     /* scale:1.1 */

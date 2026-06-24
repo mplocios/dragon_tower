@@ -68,6 +68,7 @@ export interface GameSettings {
   stopLoss: number;
   diff: string;
   autoDiff: string;
+  autoRunning: boolean;
 }
 
 const DEFAULT_SETTINGS: GameSettings = {
@@ -90,6 +91,7 @@ const DEFAULT_SETTINGS: GameSettings = {
   stopLoss: 0,
   diff: "Medium",
   autoDiff: "Medium",
+  autoRunning: false,
 };
 
 export const saveSettings = (settings: Partial<GameSettings>) => {

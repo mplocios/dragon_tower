@@ -225,7 +225,7 @@ export const useGameStore = create<GameStore>()((set) => ({
       return { auto: merged };
     }),
 
-  setAutoRunning: (v) => set({ autoRunning: v }),
+  setAutoRunning: (v) => { set({ autoRunning: v }); saveSettings({ autoRunning: v }); },
   setAutoStopRequested: (v) => set({ autoStopRequested: v }),
   setAutoLastRoundWon: (v) => set({ autoLastRoundWon: v }),
   setAutoTotalProfit: (v) => set({ autoTotalProfit: v }),
