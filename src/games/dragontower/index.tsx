@@ -81,13 +81,22 @@ const DragonTower: React.FC = () => {
   const betEditingRef = useRef(false);
   const [favActive, setFavActive] = useState(() => checkFavorite());
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [theaterMode, setTheaterMode] = useState(() => sessionStorage.getItem("dt-theater") === "1");
+  const [theaterMode, setTheaterMode] = useState(
+    () => sessionStorage.getItem("dt-theater") === "1",
+  );
   const [sessionReady, setSessionReady] = useState(false);
   const [wsReady, setWsReady] = useState(false);
   const [mapReady, setMapReady] = useState(false);
   const fullyLoaded = sessionReady && wsReady && mapReady;
   const [apiError, setApiError] = useState<string | null>(null);
-  const [showGameInfo, setShowGameInfo] = useState(false);
+  const [showGameInfo, _setShowGameInfo] = useState(() => sessionStorage.getItem("dt-settings") === "1");
+  const setShowGameInfo = (v: boolean | ((prev: boolean) => boolean)) => {
+    _setShowGameInfo((prev) => {
+      const next = typeof v === "function" ? v(prev) : v;
+      sessionStorage.setItem("dt-settings", next ? "1" : "0");
+      return next;
+    });
+  };
   const [gameInfoTab, setGameInfoTab] = useState<"rules" | "limits">("rules");
   const [showHowToPlay, setShowHowToPlay] = useState(false);
   const wsRestoreRef = useRef<{
@@ -103,7 +112,9 @@ const DragonTower: React.FC = () => {
     const token = params.get("gameToken") || (TEST_MODE ? "test" : "");
 
     if (!token) {
-      useSessionStore.getState().setError("Unable to start the game. Please try again later.");
+      useSessionStore
+        .getState()
+        .setError("Unable to start the game. Please try again later.");
       return;
     }
 
@@ -716,7 +727,6 @@ const DragonTower: React.FC = () => {
       pixiGame.stopLoseSound();
       pixiGame.swapDragonSprite(false);
       pixiGame.refreshGrid(currentDiff, "playing", 0, {});
-
     },
     [showToast, pixiGame, clearPendingTimers],
   );
@@ -996,7 +1006,7 @@ const DragonTower: React.FC = () => {
     if (!s.autoRunning || s.gstate !== "playing") return;
 
     // Fast mode: halve all delays when enabled
-    const d = (ms: number) => gs().fastMode ? Math.round(ms / 2) : ms;
+    const d = (ms: number) => (gs().fastMode ? Math.round(ms / 2) : ms);
 
     const gen = autoGenRef.current;
     const signal = autoAbortRef.current?.signal;
@@ -1443,7 +1453,7 @@ const DragonTower: React.FC = () => {
         }
       }
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fullyLoaded]); // pixiGame intentionally omitted — must only fire once
 
   // ── Sync autoTabActive with instantBet (auto play from settings) ──
@@ -1517,14 +1527,14 @@ const DragonTower: React.FC = () => {
       }
     }
     pixiGame.refreshGrid(s.diff, s.gstate, s.curRow, s.revealed);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [animationsEnabled]); // pixiGame methods are stable useCallbacks — omitting prevents re-firing on every render
 
   // ── Sync volume changes to all active sounds immediately ──
   const storeVolume = useGameStore((s) => s.volume);
   useEffect(() => {
     pixiGame.updateAllSoundVolumes?.(storeVolume);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storeVolume]); // pixiGame.updateAllSoundVolumes is a stable useCallback
 
   // ── Update PixiJS mobile panel on state changes ────────
@@ -1537,8 +1547,18 @@ const DragonTower: React.FC = () => {
       curMult,
       curWin,
     });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [balance, bet, diff, gstate, curMult, curWin, autoRunning, mobileAutoTab, autoSettings]); // pixiGame.updateMobilePanel is a stable useCallback
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    balance,
+    bet,
+    diff,
+    gstate,
+    curMult,
+    curWin,
+    autoRunning,
+    mobileAutoTab,
+    autoSettings,
+  ]); // pixiGame.updateMobilePanel is a stable useCallback
 
   // ── Keyboard shortcuts ─────────────────────────────────
   useEffect(() => {
@@ -1842,6 +1862,10 @@ const DragonTower: React.FC = () => {
                 maximumFractionDigits: 2,
               })}
             </span>
+            <span className="tb-currency">
+              {currencySign === "$" ? "USD" : currencySign}
+            </span>
+            <span className="tb-dropdown">&#9662;</span>
           </div>
           <button className="tb-deposit">DEPOSIT</button>
         </div>
@@ -1856,10 +1880,7 @@ const DragonTower: React.FC = () => {
           onClose={() => setShowGameInfo(false)}
           onDiffChange={handleDiffChange}
         />
-        <div
-          id="game-panel"
-          className=""
-        >
+        <div id="game-panel" className="">
           <div id="dragon-bg"></div>
           <div id="canvas-wrap" ref={canvasWrapRef}></div>
           <div
@@ -2046,7 +2067,8 @@ const DragonTower: React.FC = () => {
               <div className="bn-info">
                 <span className="bn-title">SPARTAN ORIGINALS</span>
                 <span className="bn-playing">
-                  <span className="bn-dot"></span> <span className="bn-playing-count">20,502</span> PLAYING
+                  <span className="bn-dot"></span>{" "}
+                  <span className="bn-playing-count">20,502</span> PLAYING
                 </span>
               </div>
             </div>
@@ -2062,13 +2084,19 @@ const DragonTower: React.FC = () => {
                   });
                 }}
               >
-                <img src={`${import.meta.env.BASE_URL}assets/theater.png`} alt="" width="16" height="16" />
+                <img
+                  src={`${import.meta.env.BASE_URL}assets/theater.png`}
+                  alt=""
+                  width="16"
+                  height="16"
+                />
               </button>
               <button
                 className="bn-icon-btn"
                 data-tooltip="Picture in Picture"
                 onClick={async () => {
-                  const gameCanvas = canvasWrapRef.current?.querySelector("canvas");
+                  const gameCanvas =
+                    canvasWrapRef.current?.querySelector("canvas");
                   if (!gameCanvas) return;
 
                   const w = 360;
@@ -2086,14 +2114,18 @@ const DragonTower: React.FC = () => {
                   const h = tbH + baseScaledH + pad;
 
                   const pipCanvas = document.createElement("canvas");
-                  const dpr = 2;
+                  const dpr = 3;
                   pipCanvas.width = w * dpr;
                   pipCanvas.height = h * dpr;
                   const ctx = pipCanvas.getContext("2d")!;
                   ctx.scale(dpr, dpr);
 
                   const base = import.meta.env.BASE_URL || "/";
-                  const loadImg = (p: string) => { const i = new Image(); i.src = `${base}assets/dragontower/images/${p}`; return i; };
+                  const loadImg = (p: string) => {
+                    const i = new Image();
+                    i.src = `${base}assets/dragontower/images/${p}`;
+                    return i;
+                  };
                   const bgImg = loadImg("dr_tower_bg_v2.png");
                   const logoImg = loadImg("dragon-tower-icon-header.png");
                   const coinImg = loadImg("Coins.png");
@@ -2139,11 +2171,21 @@ const DragonTower: React.FC = () => {
                     ctx.textAlign = "left";
                     ctx.textBaseline = "middle";
                     ctx.fillText("Dragon Tower", 42, tbH / 2);
-                    const balText = s.balance.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    const balText = s.balance.toLocaleString("en-US", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    });
                     ctx.font = "600 12px Poppins, sans-serif";
                     ctx.fillStyle = "#e2e8f0";
                     ctx.textAlign = "right";
-                    if (coinImg.complete) ctx.drawImage(coinImg, w - 12 - ctx.measureText(balText).width - 22, tbH / 2 - 8, 16, 16);
+                    if (coinImg.complete)
+                      ctx.drawImage(
+                        coinImg,
+                        w - 12 - ctx.measureText(balText).width - 22,
+                        tbH / 2 - 8,
+                        16,
+                        16,
+                      );
                     ctx.fillText(balText, w - 12, tbH / 2);
 
                     // ── Live game canvas (replicate CSS scale on win) ──
@@ -2167,12 +2209,23 @@ const DragonTower: React.FC = () => {
                       ctx.fillStyle = "#eaff00";
                       ctx.textAlign = "center";
                       ctx.textBaseline = "middle";
-                      ctx.fillText(`${s.curMult.toFixed(2)}x  ${sign}${s.curWin.toFixed(2)}`, w / 2, betRowY - 18);
+                      ctx.fillText(
+                        `${s.curMult.toFixed(2)}x  ${sign}${s.curWin.toFixed(2)}`,
+                        w / 2,
+                        betRowY - 18,
+                      );
                     }
 
                     // ── Bet input row ──
                     const sBtn = 34;
-                    if (settingImg.complete) ctx.drawImage(settingImg, inset, betRowY + (bbH - sBtn) / 2, sBtn, sBtn);
+                    if (settingImg.complete)
+                      ctx.drawImage(
+                        settingImg,
+                        inset,
+                        betRowY + (bbH - sBtn) / 2,
+                        sBtn,
+                        sBtn,
+                      );
                     const biX = inset + sBtn + 6;
                     const biW = innerW - sBtn - 6;
                     if (betBgImg.complete) {
@@ -2183,7 +2236,14 @@ const DragonTower: React.FC = () => {
                       ctx.roundRect(biX, betRowY, biW, bbH, 10);
                       ctx.fill();
                     }
-                    if (coinImg.complete) ctx.drawImage(coinImg, biX + 8, betRowY + (bbH - 16) / 2, 16, 16);
+                    if (coinImg.complete)
+                      ctx.drawImage(
+                        coinImg,
+                        biX + 8,
+                        betRowY + (bbH - 16) / 2,
+                        16,
+                        16,
+                      );
                     ctx.font = "600 14px Poppins, sans-serif";
                     ctx.fillStyle = "#ffffff";
                     ctx.textAlign = "left";
@@ -2196,12 +2256,20 @@ const DragonTower: React.FC = () => {
                     const mod2X = biX + biW - modW - 5;
                     const modHalfX = mod2X - modW - 4;
                     ctx.fillStyle = "rgba(255,255,255,0.08)";
-                    ctx.beginPath(); ctx.roundRect(modHalfX, modY, modW, modH, 6); ctx.fill();
-                    ctx.beginPath(); ctx.roundRect(mod2X, modY, modW, modH, 6); ctx.fill();
+                    ctx.beginPath();
+                    ctx.roundRect(modHalfX, modY, modW, modH, 6);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.roundRect(mod2X, modY, modW, modH, 6);
+                    ctx.fill();
                     ctx.font = "600 11px Poppins, sans-serif";
                     ctx.fillStyle = "#a0b8c8";
                     ctx.textAlign = "center";
-                    ctx.fillText("0.5x", modHalfX + modW / 2, betRowY + bbH / 2);
+                    ctx.fillText(
+                      "0.5x",
+                      modHalfX + modW / 2,
+                      betRowY + bbH / 2,
+                    );
                     ctx.fillText("2x", mod2X + modW / 2, betRowY + bbH / 2);
 
                     // ── Place Bet / Cash Out ──
@@ -2226,7 +2294,8 @@ const DragonTower: React.FC = () => {
                     ctx.beginPath();
                     ctx.roundRect(pad, bnY, gpW, bnH, [0, 0, 10, 10]);
                     ctx.fill();
-                    if (spartanImg.complete) ctx.drawImage(spartanImg, pad + 10, bnY + 5, 26, 26);
+                    if (spartanImg.complete)
+                      ctx.drawImage(spartanImg, pad + 10, bnY + 5, 26, 26);
                     ctx.font = "bold 10px Poppins, sans-serif";
                     ctx.fillStyle = "#e2e8f0";
                     ctx.textAlign = "left";
@@ -2249,21 +2318,35 @@ const DragonTower: React.FC = () => {
                   video.srcObject = stream;
                   await video.play();
                   await (video as any).requestPictureInPicture();
-                  document.getElementById("dragon-app")?.classList.add("dt-pip-active");
+                  document
+                    .getElementById("dragon-app")
+                    ?.classList.add("dt-pip-active");
                   video.addEventListener("leavepictureinpicture", () => {
                     running = false;
-                    document.getElementById("dragon-app")?.classList.remove("dt-pip-active");
+                    document
+                      .getElementById("dragon-app")
+                      ?.classList.remove("dt-pip-active");
                   });
                 }}
               >
-                <img src={`${import.meta.env.BASE_URL}assets/PiP.png`} alt="" width="16" height="16" />
+                <img
+                  src={`${import.meta.env.BASE_URL}assets/PiP.png`}
+                  alt=""
+                  width="16"
+                  height="16"
+                />
               </button>
               <button
                 className={`bn-icon-btn${isFullscreen ? " bn-icon-btn-active" : ""}`}
                 data-tooltip={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
                 onClick={toggleFullscreen}
               >
-                <img src={`${import.meta.env.BASE_URL}assets/fullscreen.png`} alt="" width="16" height="16" />
+                <img
+                  src={`${import.meta.env.BASE_URL}assets/fullscreen.png`}
+                  alt=""
+                  width="16"
+                  height="16"
+                />
               </button>
               <button
                 className={`bn-fav${favActive ? " bn-fav-active" : ""}`}
@@ -2273,7 +2356,12 @@ const DragonTower: React.FC = () => {
                   setFavActive(next);
                 }}
               >
-                <img src={`${import.meta.env.BASE_URL}assets/${favActive ? "favorite-red" : "favorite"}.png`} alt="" width="14" height="14" />
+                <img
+                  src={`${import.meta.env.BASE_URL}assets/${favActive ? "favorite-red" : "favorite"}.png`}
+                  alt=""
+                  width="14"
+                  height="14"
+                />
                 <span className="bn-fav-label">Favorite</span>
               </button>
             </div>
