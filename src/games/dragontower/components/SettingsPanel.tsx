@@ -43,7 +43,6 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({ open, onClose, onDiffChan
   const [localSound, setLocalSound] = useState(true);
   const [localVolume, setLocalVolume] = useState(100);
   const [localAnimations, setLocalAnimations] = useState(true);
-  const [localFastMode, setLocalFastMode] = useState(false);
 
   const syncFromStore = () => {
     const s = useGameStore.getState();
@@ -70,7 +69,6 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({ open, onClose, onDiffChan
     setLocalSound(s.volume > 0);
     setLocalVolume(s.volume > 0 ? s.volume : 100);
     setLocalAnimations(s.animations);
-    setLocalFastMode(s.fastMode);
   };
 
   // Sync on every open/close — opening loads from store, closing discards unsaved edits
@@ -104,7 +102,6 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({ open, onClose, onDiffChan
     const finalVol = localSound ? localVolume : 0;
     store.setVolume(finalVol);
     store.setAnimations(localAnimations);
-    store.setFastMode(localFastMode);
     onClose();
   };
 
@@ -423,18 +420,6 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({ open, onClose, onDiffChan
               onChange={(e) => {
                 setLocalAnimations(e.target.checked);
               }}
-            />
-            <span className="sp-slider" />
-          </label>
-        </div>
-
-        <div className="sp-row">
-          <span className="sp-row-label">Fast Mode</span>
-          <label className="sp-toggle">
-            <input
-              type="checkbox"
-              checked={localFastMode}
-              onChange={(e) => setLocalFastMode(e.target.checked)}
             />
             <span className="sp-slider" />
           </label>

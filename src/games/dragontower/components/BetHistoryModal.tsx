@@ -43,8 +43,8 @@ export const BetHistoryModal: React.FC<Props> = ({ onClose }) => {
     if (!token) { setLoading(false); setError("No session token."); return; }
     fetchHistory(token)
       .then((json) => {
-        const data = json?.ResponseData?.data ?? json?.data ?? [];
-        setEntries(data);
+        const data: HistoryEntry[] = json?.ResponseData?.data ?? json?.data ?? [];
+        setEntries([...data].reverse());
       })
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));

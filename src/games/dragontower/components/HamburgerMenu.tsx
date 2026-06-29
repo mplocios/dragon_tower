@@ -41,6 +41,7 @@ export const HamburgerMenu: React.FC<Props> = ({
 }) => {
   const volume = useGameStore((s) => s.volume);
   const musicEnabled = useGameStore((s) => s.musicEnabled);
+  const fastMode = useGameStore((s) => s.fastMode);
   const lastVolumeRef = useRef(volume > 0 ? volume : 80);
 
   useEffect(() => {
@@ -92,6 +93,16 @@ export const HamburgerMenu: React.FC<Props> = ({
           <Toggle
             checked={musicEnabled}
             onChange={() => useGameStore.getState().setMusicEnabled(!musicEnabled)}
+          />
+        </div>
+
+        {/* Fast Mode */}
+        <div className="hm-item">
+          <Icon src={`${BASE}assets/animation.png`} />
+          <span className="hm-label">Fast Mode</span>
+          <Toggle
+            checked={fastMode}
+            onChange={() => useGameStore.getState().setFastMode(!fastMode)}
           />
         </div>
 

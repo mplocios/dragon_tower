@@ -1,3 +1,14 @@
+## [1.0.4]
+
+### Changed
+
+- Fast Mode toggle moved from Settings panel to hamburger menu for quicker access; applies immediately without requiring "Apply Settings"
+- Bet History list now sorted newest-first so the most recent rounds appear at the top
+
+### Fixed
+
+- Bet History was displaying oldest rounds at the top and newest at the bottom, requiring players to scroll down to see their latest activity
+
 ## [1.0.3]
 
 ### Added
