@@ -229,6 +229,9 @@ const DragonTower: React.FC = () => {
           const selected = limitsData.ResponseData.selected;
           gs().setMinBet(selected.MinBet);
           gs().setMaxBet(selected.MaxBet);
+          if (!TEST_MODE) {
+            gs().setUserMaxBet(selected.MaxBet);
+          }
           const currentBet = gs().bet;
           if (currentBet < selected.MinBet) gs().setBet(selected.MinBet);
           if (currentBet > selected.MaxBet) gs().setBet(selected.MaxBet);
@@ -267,8 +270,8 @@ const DragonTower: React.FC = () => {
   const storeMinBet = useGameStore((s) => s.minBet);
   const storeMaxBet = useGameStore((s) => s.maxBet);
   const showMaxBtn = useGameStore((s) => s.showMaxBtn);
-  const effectiveMaxBet =
-    showMaxBtn && autoSettings.autoBet > 0 ? autoSettings.autoBet : storeMaxBet;
+  const userMaxBet = useGameStore((s) => s.userMaxBet);
+  const effectiveMaxBet = userMaxBet > 0 ? Math.min(userMaxBet, storeMaxBet) : storeMaxBet;
   const currencySign = useSessionStore((s) => s.currencySign);
 
   // Sync betRaw from store when the bet changes externally (half/double/autobet)
@@ -1922,8 +1925,15 @@ const DragonTower: React.FC = () => {
                   if (gstate === "playing") return;
                   betEditingRef.current = true;
                   const raw = e.target.value.replace(/[^0-9.]/g, "");
-                  setBetRaw(raw);
                   const v = parseFloat(raw);
+                  if (!isNaN(v) && v > effectiveMaxBet) {
+                    const clamped = effectiveMaxBet.toFixed(2);
+                    e.target.value = clamped;
+                    setBetRaw(clamped);
+                    gs().setBet(effectiveMaxBet);
+                    return;
+                  }
+                  setBetRaw(raw);
                   if (!isNaN(v) && v > 0) gs().setBet(v);
                 }}
                 onFocus={() => {
@@ -1931,16 +1941,11 @@ const DragonTower: React.FC = () => {
                 }}
                 onBlur={() => {
                   betEditingRef.current = false;
-                  const s = gs();
-                  const effMax =
-                    s.showMaxBtn && s.auto.autoBet > 0
-                      ? s.auto.autoBet
-                      : s.maxBet;
                   const parsed = parseFloat(betRaw);
                   const fallback =
-                    isNaN(parsed) || parsed <= 0 ? s.minBet : parsed;
+                    isNaN(parsed) || parsed <= 0 ? storeMinBet : parsed;
                   const clamped = parseFloat(
-                    Math.min(Math.max(fallback, s.minBet), effMax).toFixed(2),
+                    Math.min(Math.max(fallback, storeMinBet), effectiveMaxBet).toFixed(2),
                   );
                   setBetRaw(String(clamped));
                   gs().setBet(clamped);

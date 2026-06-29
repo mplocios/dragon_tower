@@ -63,7 +63,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({ open, onClose, onDiffChan
     setLocalStopLossRaw(s.auto.stopLoss > 0 ? String(s.auto.stopLoss) : '');
     const serverMax = s.maxBet ?? CONST_MAX_BET;
     setLocalMaxBet(s.showMaxBtn);
-    const savedMaxBetVal = serverMax;
+    const savedMaxBetVal = s.userMaxBet > 0 ? s.userMaxBet : serverMax;
     setLocalMaxBetValue(savedMaxBetVal);
     setLocalMaxBetRaw(savedMaxBetVal.toFixed(2));
     setLocalDiff(s.diff);
@@ -94,6 +94,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({ open, onClose, onDiffChan
     });
     store.setAutoCount(localAutoCount);
     store.setShowMaxBtn(localMaxBet);
+    store.setUserMaxBet(localMaxBet && localMaxBetValue > 0 ? parseFloat(localMaxBetValue.toFixed(2)) : 0);
     if (localMaxBet && localMaxBetValue > 0) {
       store.setBet(parseFloat(localMaxBetValue.toFixed(2)));
     }
@@ -326,8 +327,16 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({ open, onClose, onDiffChan
                 onChange={(e) => {
                   if (isLocked) return;
                   const raw = e.target.value.replace(/[^0-9.]/g, '');
-                  setLocalMaxBetRaw(raw);
+                  const serverMax = useGameStore.getState().maxBet ?? CONST_MAX_BET;
                   const n = parseFloat(raw);
+                  if (!isNaN(n) && n > serverMax) {
+                    const clamped = serverMax.toFixed(2);
+                    e.target.value = clamped;
+                    setLocalMaxBetRaw(clamped);
+                    setLocalMaxBetValue(serverMax);
+                    return;
+                  }
+                  setLocalMaxBetRaw(raw);
                   if (!isNaN(n)) setLocalMaxBetValue(n);
                 }}
                 onBlur={() => {

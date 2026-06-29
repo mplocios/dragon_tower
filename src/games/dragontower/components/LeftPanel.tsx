@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import { Difficulty } from "../types";
 import { useGameStore } from "../store/useGameStore";
 import { useSessionStore } from "../../../store/useSessionStore";
@@ -496,10 +496,14 @@ const NumberInput: React.FC<{
           if (raw === "00" || /^0{2,}$/.test(raw)) raw = "0";
           const parsed = parseFloat(raw);
           if (!isNaN(parsed) && max !== undefined && parsed > max) {
+            const clamped = fmtBetInput(max);
             const label = maxLabel ?? `${max.toLocaleString()}`;
-            showTooltip(`The maximum bet size is ${label}`, "up");
-            onExceedMax?.();
-            onChange(fmtBetInput(max));
+            flushSync(() => {
+              showTooltip(`The maximum bet size is ${label}`, "up");
+              onExceedMax?.();
+              onChange(clamped);
+            });
+            e.target.value = clamped;
             return;
           }
           if (!isNaN(parsed) && parsed > 0 && parsed < min) {
@@ -732,7 +736,9 @@ const LeftPanel: React.FC<LeftPanelProps> = ({
 }) => {
   // ── Read state from Zustand store ──
   const MIN_BET = useGameStore((s) => s.minBet);
-  const MAX_BET = useGameStore((s) => s.maxBet);
+  const MAX_BET_SERVER = useGameStore((s) => s.maxBet);
+  const userMaxBet = useGameStore((s) => s.userMaxBet);
+  const MAX_BET = userMaxBet > 0 ? Math.min(userMaxBet, MAX_BET_SERVER) : MAX_BET_SERVER;
   const balance = useGameStore((s) => s.balance);
   const bet = useGameStore((s) => s.bet);
   const diff = useGameStore((s) => s.diff);
@@ -960,18 +966,27 @@ const LeftPanel: React.FC<LeftPanelProps> = ({
                     // Block more than 2 decimal places
                     const dotIdx = raw.indexOf(".");
                     if (dotIdx !== -1 && raw.length - dotIdx - 1 > 2) return;
-                    setBetInputVal(raw);
                     const parsed = parseFloat(raw);
+                    if (!isNaN(parsed) && parsed > MAX_BET) {
+                      const clamped = fmtBetInput(MAX_BET);
+                      setBetInputVal(clamped);
+                      setBetExceedsMax(false);
+                      setBetExceedsBalance(false);
+                      setBetInvalid(false);
+                      setBet(MAX_BET);
+                      setAuto({ autoBet: MAX_BET });
+                      setAutoBetInputVal(clamped);
+                      return;
+                    }
+                    setBetInputVal(raw);
                     if (!isNaN(parsed) && parsed >= MIN_BET) {
                       const rounded = parseFloat(parsed.toFixed(2));
                       const exceedsBalance =
                         rounded > parseFloat(balance.toFixed(2)) + 0.001;
-                      const exceedsMax =
-                        rounded > parseFloat(MAX_BET.toFixed(2)) + 0.001;
                       setBetExceedsBalance(exceedsBalance);
-                      setBetExceedsMax(exceedsMax);
+                      setBetExceedsMax(false);
                       setBetInvalid(false);
-                      if (!exceedsBalance && !exceedsMax) {
+                      if (!exceedsBalance) {
                         setBet(rounded);
                         setAuto({ autoBet: rounded });
                         setAutoBetInputVal(fmtBetInput(rounded));
@@ -1341,18 +1356,27 @@ const LeftPanel: React.FC<LeftPanelProps> = ({
                     // Block more than 2 decimal places
                     const dotIdx = raw.indexOf(".");
                     if (dotIdx !== -1 && raw.length - dotIdx - 1 > 2) return;
-                    setAutoBetInputVal(raw);
                     const parsed = parseFloat(raw);
+                    if (!isNaN(parsed) && parsed > MAX_BET) {
+                      const clamped = fmtBetInput(MAX_BET);
+                      setAutoBetInputVal(clamped);
+                      setAutoBetExceedsMax(false);
+                      setAutoBetExceedsBalance(false);
+                      setAutoBetInvalid(false);
+                      setAuto({ autoBet: MAX_BET });
+                      setBet(MAX_BET);
+                      setBetInputVal(clamped);
+                      return;
+                    }
+                    setAutoBetInputVal(raw);
                     if (!isNaN(parsed) && parsed >= MIN_BET) {
                       const rounded = parseFloat(parsed.toFixed(2));
                       const exceedsBalance =
                         rounded > parseFloat(balance.toFixed(2)) + 0.001;
-                      const exceedsMax =
-                        rounded > parseFloat(MAX_BET.toFixed(2)) + 0.001;
                       setAutoBetExceedsBalance(exceedsBalance);
-                      setAutoBetExceedsMax(exceedsMax);
+                      setAutoBetExceedsMax(false);
                       setAutoBetInvalid(false);
-                      if (!exceedsBalance && !exceedsMax) {
+                      if (!exceedsBalance) {
                         setAuto({ autoBet: rounded });
                         setBet(rounded);
                         setBetInputVal(fmtBetInput(rounded));

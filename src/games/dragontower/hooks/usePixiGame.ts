@@ -2127,8 +2127,10 @@ export function usePixiGame(
       const bal = useGameStore.getState().balance;
       const newBet = parseFloat((cur + 1).toFixed(2));
 
-      if (newBet > useGameStore.getState().maxBet) {
-        insuffText.text = 'Max bet is ' + useGameStore.getState().maxBet.toFixed(2) + '!';
+      const _gs0 = useGameStore.getState();
+      const _effMax0 = _gs0.userMaxBet > 0 ? Math.min(_gs0.userMaxBet, _gs0.maxBet) : _gs0.maxBet;
+      if (newBet > _effMax0) {
+        insuffText.text = 'Max bet is ' + _effMax0.toFixed(2) + '!';
         insuffText.visible = true;
         setTimeout(() => { insuffText.visible = false; }, 2000);
         return;
@@ -3225,13 +3227,14 @@ export function usePixiGame(
         const insuff = panelTextsRef.current?.insuffText as PIXI.Text | undefined;
         if (!isNaN(parsed)) {
           const gs = useGameStore.getState();
-          const maxVal = Math.min(gs.maxBet, gs.balance);
+          const effMax = gs.userMaxBet > 0 ? Math.min(gs.userMaxBet, gs.maxBet) : gs.maxBet;
+          const maxVal = Math.min(effMax, gs.balance);
           if (parsed > maxVal) {
             betInp.value = parseFloat(maxVal.toFixed(2)).toString();
             if (t?.betText) t.betText.text = parseFloat(maxVal.toFixed(2)).toString();
             onBetChangeRef.current?.(maxVal);
             if (insuff) {
-              insuff.text = parsed > gs.balance ? 'Insufficient funds' : 'Max bet is ' + gs.maxBet.toFixed(2) + '!';
+              insuff.text = parsed > gs.balance ? 'Insufficient funds' : 'Max bet is ' + effMax.toFixed(2) + '!';
               insuff.visible = true;
               setTimeout(() => { insuff.visible = false; }, 2000);
             }
@@ -3267,8 +3270,9 @@ export function usePixiGame(
         const parsed = parseFloat(raw);
         const bal = useGameStore.getState().balance;
         const gs = useGameStore.getState();
+        const effMaxBlur = gs.userMaxBet > 0 ? Math.min(gs.userMaxBet, gs.maxBet) : gs.maxBet;
         if (!isNaN(parsed) && parsed >= gs.minBet) {
-          const clamped = Math.min(parseFloat(parsed.toFixed(2)), bal, gs.maxBet);
+          const clamped = Math.min(parseFloat(parsed.toFixed(2)), bal, effMaxBlur);
           if (clamped !== parseFloat(parsed.toFixed(2))) {
             betInp.value = clamped.toString();
           }
@@ -3405,12 +3409,16 @@ export function usePixiGame(
         const insuff = panelTextsRef.current?.insuffText as PIXI.Text | undefined;
         if (!isNaN(parsed)) {
           const gs = useGameStore.getState();
-          const maxVal = Math.min(gs.maxBet, gs.balance);
+          const effMax2 = gs.userMaxBet > 0 ? Math.min(gs.userMaxBet, gs.maxBet) : gs.maxBet;
+          const maxVal = Math.min(effMax2, gs.balance);
+          const t2 = panelTextsRef.current;
           if (parsed > maxVal) {
-            mobileBetInput.value = parseFloat(maxVal.toFixed(2)).toString();
+            const clampedStr2 = parseFloat(maxVal.toFixed(2)).toString();
+            mobileBetInput.value = clampedStr2;
+            if (t2?.betText) t2.betText.text = clampedStr2;
             onBetChangeRef.current?.(maxVal);
             if (insuff) {
-              insuff.text = parsed > gs.balance ? 'Insufficient funds' : 'Max bet is ' + gs.maxBet.toFixed(2) + '!';
+              insuff.text = parsed > gs.balance ? 'Insufficient funds' : 'Max bet is ' + effMax2.toFixed(2) + '!';
               insuff.visible = true;
               setTimeout(() => { insuff.visible = false; }, 2000);
             }
@@ -3422,15 +3430,19 @@ export function usePixiGame(
               insuff.visible = true;
               setTimeout(() => { insuff.visible = false; }, 2000);
             }
+            if (t2?.betText) t2.betText.text = raw || '0.00';
             onBetChangeRef.current?.(parsed);
             return;
           }
+          if (t2?.betText) t2.betText.text = raw || '0.00';
           if (parsed >= gs.minBet && parsed <= maxVal) {
             onBetChangeRef.current?.(parseFloat(parsed.toFixed(2)));
           } else {
             onBetChangeRef.current?.(parsed);
           }
         } else {
+          const t2 = panelTextsRef.current;
+          if (t2?.betText) t2.betText.text = raw || '0.00';
           onBetChangeRef.current?.(0);
         }
       });
@@ -3439,8 +3451,9 @@ export function usePixiGame(
         const parsed = parseFloat(mobileBetInput.value);
         const bal = useGameStore.getState().balance;
         const gs = useGameStore.getState();
+        const effMaxMobileBlur = gs.userMaxBet > 0 ? Math.min(gs.userMaxBet, gs.maxBet) : gs.maxBet;
         if (!isNaN(parsed) && parsed >= gs.minBet) {
-          const clamped = Math.min(parsed, bal, gs.maxBet);
+          const clamped = Math.min(parsed, bal, effMaxMobileBlur);
           if (clamped !== parsed) {
             mobileBetInput.value = clamped.toString();
           }
@@ -3805,7 +3818,9 @@ export function usePixiGame(
     // Disable arrows and diff during play or autobet
     const disableBet = playing || autoRunning;
     const curBet = useGameStore.getState().bet;
-    const upLimitDim = parseFloat((curBet + 1).toFixed(2)) > useGameStore.getState().maxBet || parseFloat((curBet + 1).toFixed(2)) > useGameStore.getState().balance;
+    const _gsArrow = useGameStore.getState();
+    const _effMaxArrow = _gsArrow.userMaxBet > 0 ? Math.min(_gsArrow.userMaxBet, _gsArrow.maxBet) : _gsArrow.maxBet;
+    const upLimitDim = parseFloat((curBet + 1).toFixed(2)) > _effMaxArrow || parseFloat((curBet + 1).toFixed(2)) > _gsArrow.balance;
     const downLimitDim = curBet <= useGameStore.getState().minBet;
     if (t.upArrow) { t.upArrow.alpha = (disableBet || upLimitDim) ? 0.3 : 1; t.upArrow.eventMode = disableBet ? 'none' : 'static'; }
     if (t.downArrow) { t.downArrow.alpha = (disableBet || downLimitDim) ? 0.3 : 1; t.downArrow.eventMode = disableBet ? 'none' : 'static'; }
