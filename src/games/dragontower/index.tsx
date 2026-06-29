@@ -16,6 +16,10 @@ import {
 } from "./constants";
 import { usePixiGame } from "./hooks/usePixiGame";
 import SettingsPanel from "./components/SettingsPanel";
+import { HamburgerMenu } from "./components/HamburgerMenu";
+import { GameRulesModal } from "./components/GameRulesModal";
+import { HowToPlayModal } from "./components/HowToPlayModal";
+import { BetHistoryModal } from "./components/BetHistoryModal";
 import { Toast } from "./components/ResultOverlay";
 import { useGameStore } from "./store/useGameStore";
 import { useSessionStore } from "../../store/useSessionStore";
@@ -89,6 +93,8 @@ const DragonTower: React.FC = () => {
   const [mapReady, setMapReady] = useState(false);
   const fullyLoaded = sessionReady && wsReady && mapReady;
   const [apiError, setApiError] = useState<string | null>(null);
+  const [showHamburgerMenu, setShowHamburgerMenu] = useState(false);
+  const [showGameRules, setShowGameRules] = useState(false);
   const [showGameInfo, _setShowGameInfo] = useState(() => sessionStorage.getItem("dt-settings") === "1");
   const setShowGameInfo = (v: boolean | ((prev: boolean) => boolean)) => {
     _setShowGameInfo((prev) => {
@@ -99,6 +105,7 @@ const DragonTower: React.FC = () => {
   };
   const [gameInfoTab, setGameInfoTab] = useState<"rules" | "limits">("rules");
   const [showHowToPlay, setShowHowToPlay] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
   const wsRestoreRef = useRef<{
     diff: Difficulty;
     revealed: Record<number, Record<number, TileContent>>;
@@ -1884,6 +1891,29 @@ const DragonTower: React.FC = () => {
           onDiffChange={handleDiffChange}
         />
         <div id="game-panel" className="">
+          <button
+            className={`hamburger-btn${showHamburgerMenu ? " open" : ""}`}
+            onClick={() => setShowHamburgerMenu((v) => !v)}
+            aria-label="Menu"
+          >
+            <span className="bar" />
+            <span className="bar" />
+            <span className="bar" />
+          </button>
+          <HamburgerMenu
+            open={showHamburgerMenu}
+            onClose={() => setShowHamburgerMenu(false)}
+            isFullscreen={isFullscreen}
+            onToggleFullscreen={toggleFullscreen}
+            onPlayNormalBg={() => pixiGame.playNormalBgSound?.()}
+            onStopNormalBg={() => pixiGame.stopNormalBgSound?.()}
+            onShowGameRules={() => setShowGameRules(true)}
+            onShowHowToPlay={() => setShowHowToPlay(true)}
+            onShowHistory={() => setShowHistory(true)}
+          />
+          {showGameRules && <GameRulesModal onClose={() => setShowGameRules(false)} />}
+          {showHowToPlay && <HowToPlayModal onClose={() => setShowHowToPlay(false)} />}
+          {showHistory && <BetHistoryModal onClose={() => setShowHistory(false)} />}
           <div id="dragon-bg"></div>
           <div id="canvas-wrap" ref={canvasWrapRef}></div>
           <div
@@ -2597,272 +2627,6 @@ const DragonTower: React.FC = () => {
         </div>
       )}
 
-      {showHowToPlay && (
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            zIndex: 9999,
-            background: "rgba(0,0,0,0.6)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-          onClick={() => setShowHowToPlay(false)}
-        >
-          <div
-            style={{
-              background: "#1A191D",
-              borderRadius: 16,
-              padding: "24px 28px",
-              width: 440,
-              maxWidth: "92%",
-              maxHeight: "80%",
-              minHeight: 0,
-              display: "flex",
-              flexDirection: "column",
-              boxShadow: "0 8px 40px rgba(0,0,0,0.6)",
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Header */}
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                marginBottom: 20,
-                flexShrink: 0,
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <span style={{ fontSize: 18, color: "#9ca3af" }}>&#x2139;</span>
-                <span
-                  style={{
-                    color: "#fff",
-                    fontFamily: "Poppins, sans-serif",
-                    fontWeight: 700,
-                    fontSize: 16,
-                  }}
-                >
-                  How to play?
-                </span>
-              </div>
-              <button
-                onClick={() => setShowHowToPlay(false)}
-                style={{
-                  background: "none",
-                  border: "none",
-                  color: "#666",
-                  cursor: "pointer",
-                  fontSize: 18,
-                  lineHeight: 1,
-                }}
-              >
-                &#x2715;
-              </button>
-            </div>
-
-            {/* Game name pill */}
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "center",
-                marginBottom: 18,
-                flexShrink: 0,
-              }}
-            >
-              <span
-                style={{
-                  background: "#2a2a30",
-                  border: "1px solid rgba(255,255,255,0.1)",
-                  borderRadius: 99,
-                  padding: "8px 28px",
-                  color: "#fff",
-                  fontFamily: "Poppins, sans-serif",
-                  fontWeight: 700,
-                  fontSize: 13,
-                  letterSpacing: 0.3,
-                }}
-              >
-                Dragon Tower
-              </span>
-            </div>
-
-            {/* Scrollable content */}
-            <div
-              className="htp-scroll"
-              style={{ overflowY: "auto", flex: 1, minHeight: 0 }}
-            >
-              {/* Intro */}
-              <p
-                style={{
-                  color: "#9ca3af",
-                  fontFamily: "Poppins, sans-serif",
-                  fontSize: 13,
-                  lineHeight: 1.7,
-                  margin: "0 0 6px",
-                }}
-              >
-                Dragon Tower is a fast-paced tower-climbing game where you guess
-                which tiles hide dragon eggs to advance up the levels. Correct
-                guesses increase your multiplier, and you can cash out at any
-                time. A wrong guess ends the round and you lose your stake.
-              </p>
-
-              {/* Bullet list */}
-              <ul
-                style={{
-                  color: "#9ca3af",
-                  fontFamily: "Poppins, sans-serif",
-                  fontSize: 13,
-                  lineHeight: 1.7,
-                  margin: "0 0 16px",
-                  paddingLeft: 18,
-                }}
-              >
-                <li>
-                  Place your bet and select difficulty (Easy, Medium, Hard,
-                  Expert, or Master).
-                </li>
-                <li>
-                  Click tiles to reveal dragon eggs and climb the tower — up to
-                  9 levels.
-                </li>
-                <li>Each correct pick increases your multiplier.</li>
-                <li>
-                  A wrong tile (trap) ends the round and forfeits your bet.
-                </li>
-              </ul>
-
-              {/* Divider */}
-              <div
-                style={{
-                  height: 1,
-                  background: "rgba(255,255,255,0.07)",
-                  margin: "12px 0",
-                }}
-              />
-
-              {/* Section: Cash Out */}
-              <p
-                style={{
-                  color: "#9ca3af",
-                  fontFamily: "Poppins, sans-serif",
-                  fontSize: 13,
-                  lineHeight: 1.7,
-                  margin: "0 0 16px",
-                }}
-              >
-                Cash out anytime after a successful pick to collect your
-                winnings (bet &#xD7; current multiplier). You don't need to
-                reach the top — even 2–4 correct guesses can deliver good
-                returns.
-              </p>
-
-              {/* Section: Auto Mode */}
-              <h3
-                style={{
-                  color: "#fff",
-                  fontFamily: "Poppins, sans-serif",
-                  fontWeight: 700,
-                  fontSize: 14,
-                  margin: "0 0 8px",
-                }}
-              >
-                Auto Mode &amp; Smart Controls
-              </h3>
-              <p
-                style={{
-                  color: "#9ca3af",
-                  fontFamily: "Poppins, sans-serif",
-                  fontSize: 13,
-                  lineHeight: 1.7,
-                  margin: "0 0 6px",
-                }}
-              >
-                Auto Mode lets the game auto-pick tiles for you based on your
-                chosen settings:
-              </p>
-              <ul
-                style={{
-                  color: "#9ca3af",
-                  fontFamily: "Poppins, sans-serif",
-                  fontSize: 13,
-                  lineHeight: 1.7,
-                  margin: "0 0 16px",
-                  paddingLeft: 18,
-                }}
-              >
-                <li>Starting bet amount</li>
-                <li>Number of rounds</li>
-                <li>Adjust bet size on wins or losses (%)</li>
-                <li>Stop on profit</li>
-                <li>Stop on loss</li>
-              </ul>
-
-              {/* Divider */}
-              <div
-                style={{
-                  height: 1,
-                  background: "rgba(255,255,255,0.07)",
-                  margin: "12px 0",
-                }}
-              />
-
-              {/* Quick Tips */}
-              <h3
-                style={{
-                  color: "#fff",
-                  fontFamily: "Poppins, sans-serif",
-                  fontWeight: 700,
-                  fontSize: 14,
-                  margin: "0 0 8px",
-                }}
-              >
-                Quick Tips
-              </h3>
-              <ul
-                style={{
-                  color: "#9ca3af",
-                  fontFamily: "Poppins, sans-serif",
-                  fontSize: 13,
-                  lineHeight: 1.7,
-                  margin: "0 0 16px",
-                  paddingLeft: 18,
-                }}
-              >
-                <li>
-                  Begin on Easy or Medium to get comfortable with the mechanics.
-                </li>
-                <li>Cash out early if you prefer lower risk.</li>
-                <li>
-                  Use strong bankroll management on higher difficulties due to
-                  increased volatility.
-                </li>
-                <li>
-                  The game is purely luck-based and provably fair on supported
-                  platforms.
-                </li>
-              </ul>
-
-              <p
-                style={{
-                  color: "#666",
-                  fontFamily: "Poppins, sans-serif",
-                  fontSize: 12,
-                  lineHeight: 1.6,
-                  margin: "0 0 4px",
-                  textAlign: "center",
-                }}
-              >
-                Always gamble responsibly and only with money you can afford to
-                lose.
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
 
       <Toast message={toast} />
     </div>

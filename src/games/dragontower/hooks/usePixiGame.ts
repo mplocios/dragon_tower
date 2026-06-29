@@ -1172,10 +1172,10 @@ export function usePixiGame(
 
   const updateAllSoundVolumes = useCallback((vol: number) => {
     const scale = vol / 100;
+    // normalBgSoundRef is controlled independently by the Music toggle, not by volume
     const refs = [
       checkoutSoundRef,
       bgSoundRef,
-      normalBgSoundRef,
       loseSoundRef,
       brickSoundRef,
       eggSoundRef,
@@ -1340,9 +1340,9 @@ export function usePixiGame(
   // ─── Normal Background Sound (loop) ─────────────────────────
   const playNormalBgSound = useCallback(() => {
     if (!normalBgSoundRef.current) {
-      const audio = new Audio(`${SOUND_BASE}/fbgsound-v3.wav`);
+      const audio = new Audio(`${SOUND_BASE}/Dragon Tower V2.m4a`);
       audio.loop = true;
-      audio.volume = (useGameStore.getState().volume / 100) * 0.5;
+      audio.volume = Math.min(1, (useGameStore.getState().volume / 100) * 1.0);
       normalBgSoundRef.current = audio;
     }
     if (!normalBgSoundRef.current.paused) return;

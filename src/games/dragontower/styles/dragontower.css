@@ -275,6 +275,549 @@ body { margin: 0; padding: 0; font-display: swap; }
   background-size: cover;
   background-position: center;
 }
+/* Hamburger menu button */
+.hamburger-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 200;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0;
+  outline: none;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: background 0.2s;
+}
+.hamburger-btn:hover {
+  background: rgba(0, 0, 0, 0.75);
+}
+.hamburger-btn .bar {
+  display: block;
+  width: 18px;
+  height: 2px;
+  background: #fff;
+  border-radius: 2px;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+              opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-origin: center;
+}
+.hamburger-btn.open .bar:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+.hamburger-btn.open .bar:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0);
+}
+.hamburger-btn.open .bar:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+/* Hamburger dropdown panel */
+.hm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 198;
+}
+.hm-panel {
+  position: absolute;
+  top: 62px;
+  right: 12px;
+  z-index: 199;
+  width: 240px;
+  background: #0b1c2a;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transform: translateY(-8px) scale(0.97);
+  transform-origin: top right;
+  pointer-events: none;
+  transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+              transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.hm-panel.hm-panel-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+.hm-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 16px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #fff;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  transition: background 0.15s;
+}
+.hm-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+.hm-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #a0b4c0;
+}
+.hm-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.hm-label {
+  flex: 1;
+}
+.hm-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.07);
+  margin: 0;
+}
+/* Toggle switch */
+.hm-toggle {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border-radius: 12px;
+  background: #3a4a58;
+  border: none;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+  transition: background 0.25s;
+}
+.hm-toggle.hm-toggle-on {
+  background: #a8e63a;
+}
+.hm-toggle-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.hm-toggle.hm-toggle-on .hm-toggle-knob {
+  transform: translateX(20px);
+}
+
+/* Game Rules Modal */
+.grm-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 300;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 40px;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.grm-panel {
+  width: 92%;
+  max-width: 500px;
+  background: #0e1e2d;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
+  max-height: calc(100% - 56px);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.grm-panel::-webkit-scrollbar { display: none; }
+.grm-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 18px 12px;
+}
+.grm-header-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+.grm-title {
+  flex: 1;
+  color: #ffffff;
+  font-family: 'Poppins', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.grm-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: none;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+.grm-close:hover { background: rgba(255, 255, 255, 0.18); color: #fff; }
+.grm-tab-row {
+  display: flex;
+  justify-content: center;
+  padding: 4px 18px 18px;
+}
+.grm-tab {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 8px 36px;
+  border-radius: 24px;
+}
+.grm-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 22px;
+}
+.grm-list-item {
+  display: flex;
+  gap: 14px;
+  padding-bottom: 16px;
+  align-items: flex-start;
+}
+.grm-num {
+  color: #7ba3bc;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  min-width: 20px;
+  flex-shrink: 0;
+  padding-top: 1px;
+}
+.grm-text {
+  color: #ffffff;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  font-weight: 400;
+}
+.grm-footer {
+  color: rgba(255, 255, 255, 0.8);
+  font-family: 'Poppins', sans-serif;
+  font-size: 13.5px;
+  line-height: 1.55;
+  padding: 6px 22px 24px;
+  margin: 0;
+  font-weight: 400;
+}
+
+/* How To Play Modal */
+.htp-panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.htp-content {
+  padding: 0 22px 24px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+  scrollbar-width: none;
+}
+.htp-content::-webkit-scrollbar { display: none; }
+.htp-hero {
+  color: #ffffff;
+  font-family: 'Poppins', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.45;
+  margin: 0 0 14px;
+}
+.htp-section {
+  color: #ffffff;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  margin: 18px 0 10px;
+}
+.htp-para {
+  color: rgba(255, 255, 255, 0.75);
+  font-family: 'Poppins', sans-serif;
+  font-size: 13.5px;
+  line-height: 1.65;
+  margin: 0 0 10px;
+}
+.htp-para--last { margin-bottom: 0; }
+.htp-list {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.htp-list li {
+  color: rgba(255, 255, 255, 0.75);
+  font-family: 'Poppins', sans-serif;
+  font-size: 13.5px;
+  line-height: 1.6;
+  padding-left: 14px;
+  position: relative;
+}
+.htp-list li::before {
+  content: '•';
+  position: absolute;
+  left: 0;
+  color: #7ba3bc;
+}
+.htp-feature-name {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* Bet History Modal */
+.bh-panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.bh-col-row {
+  display: flex;
+  align-items: center;
+  padding: 0 18px 10px;
+  flex-shrink: 0;
+}
+.bh-col-time {
+  flex: 1;
+  color: rgba(255, 255, 255, 0.5);
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+}
+.bh-col-mult {
+  width: 110px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.5);
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+}
+.bh-col-det {
+  width: 64px;
+  text-align: right;
+  color: rgba(255, 255, 255, 0.5);
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+}
+.bh-list {
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+  scrollbar-width: none;
+  padding: 0 10px 16px;
+}
+.bh-list::-webkit-scrollbar { display: none; }
+.bh-row {
+  display: flex;
+  align-items: center;
+  padding: 12px 10px;
+  border-radius: 8px;
+}
+.bh-row--alt {
+  background: rgba(255, 255, 255, 0.04);
+}
+.bh-cell-time {
+  flex: 1;
+  color: rgba(255, 255, 255, 0.8);
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+}
+.bh-cell-mult {
+  width: 110px;
+  text-align: center;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+}
+.bh-cell-mult--win { color: #EAFF00; }
+.bh-cell-mult--loss { color: rgba(255, 255, 255, 0.4); }
+.bh-view-btn {
+  width: 64px;
+  text-align: right;
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.7);
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.15s;
+}
+.bh-view-btn:hover { color: #fff; }
+.bh-status {
+  text-align: center;
+  color: rgba(255, 255, 255, 0.45);
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  padding: 24px 0;
+  margin: 0;
+}
+.bh-status--err { color: #f87171; }
+
+/* Game Result Modal */
+.gr-overlay { z-index: 310; }
+.gr-panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.gr-round-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 18px 16px;
+  flex-shrink: 0;
+}
+.gr-round-id-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.gr-round-label {
+  color: rgba(255, 255, 255, 0.6);
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+}
+.gr-round-num {
+  color: #ffffff;
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+}
+.gr-round-copy {
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  border-radius: 6px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: rgba(255, 255, 255, 0.7);
+  transition: background 0.15s;
+}
+.gr-round-copy:hover { background: rgba(255, 255, 255, 0.18); }
+.gr-round-date {
+  color: rgba(255, 255, 255, 0.4);
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  margin-top: 4px;
+}
+.gr-mult-row {
+  display: flex;
+  justify-content: center;
+  padding: 12px 18px 20px;
+  flex-shrink: 0;
+}
+.gr-mult {
+  font-family: 'Poppins', sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+}
+.gr-mult--win { color: #ffffff; }
+.gr-mult--loss { color: rgba(255, 255, 255, 0.4); }
+.gr-seeds {
+  padding: 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex-shrink: 0;
+}
+.gr-field-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.gr-field-label {
+  color: rgba(255, 255, 255, 0.55);
+  font-family: 'Poppins', sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.gr-field-row {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  padding: 10px 12px;
+  gap: 8px;
+}
+.gr-field-value {
+  flex: 1;
+  color: #ffffff;
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  word-break: break-all;
+  min-width: 0;
+}
+.gr-copy-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: rgba(255, 255, 255, 0.6);
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+.gr-copy-btn:hover { background: rgba(255, 255, 255, 0.18); }
+.gr-verify-row {
+  display: flex;
+  justify-content: center;
+  padding: 20px 18px 24px;
+  flex-shrink: 0;
+}
+.gr-verify {
+  color: rgba(255, 255, 255, 0.55);
+  font-family: 'Poppins', sans-serif;
+  font-size: 13.5px;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+  transition: color 0.15s;
+}
+.gr-verify:hover { color: #fff; }
+
 /* TEMP: center alignment guide */
 /* #game-panel::after {
   content: '';

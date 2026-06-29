@@ -44,6 +44,8 @@ export interface GameStore {
 
   volume: number;
   setVolume: (v: number) => void;
+  musicEnabled: boolean;
+  setMusicEnabled: (v: boolean) => void;
   showMaxBtn: boolean;
   setShowMaxBtn: (v: boolean) => void;
   userMaxBet: number;
@@ -129,6 +131,7 @@ export const useGameStore = create<GameStore>()((set) => ({
   playLock: false,
   winOverlay: false,
   volume: _savedSettings.volume,
+  musicEnabled: _savedSettings.musicEnabled ?? true,
   showMaxBtn: _savedSettings.maxBetEnabled,
   userMaxBet: _savedSettings.userMaxBet ?? 0,
   instantBet: _savedSettings.instantBet,
@@ -196,6 +199,7 @@ export const useGameStore = create<GameStore>()((set) => ({
   setPlayLock: (v) => set({ playLock: v }),
   setWinOverlay: (v) => set({ winOverlay: v }),
   setVolume: (v) => { set({ volume: v }); saveSettings({ volume: v }); },
+  setMusicEnabled: (v) => { set({ musicEnabled: v }); saveSettings({ musicEnabled: v }); },
   setShowMaxBtn: (v) => { set({ showMaxBtn: v }); saveSettings({ maxBetEnabled: v }); },
   setUserMaxBet: (v) => { set({ userMaxBet: v }); saveSettings({ userMaxBet: v }); },
   setInstantBet: (v) => { set({ instantBet: v }); saveSettings({ instantBet: v }); },

@@ -1,3 +1,26 @@
+## [1.0.3]
+
+### Added
+
+- Hamburger menu (top-right of game panel) with animated bars → X toggle
+- Sound toggle and Music toggle in hamburger menu (reuses Settings panel toggle style)
+- Fullscreen toggle in hamburger menu
+- Game Rules modal — numbered rules list with centered "Rules" tab
+- How to Play modal — full sectioned guide (What is Dragon Tower?, Basics & Game Overview, Game Mechanics, Advanced Features, RTP & Max Wins, Responsible Gaming)
+- Bet History modal — fetches game history from API and displays Time, Multiplier, and View per round
+- Game Result modal — shows Round ID, date, result multiplier, Client Seed, Server Seed with copy buttons, and Verify Game link
+- Independent Music toggle: background music volume controlled separately from sound effects
+
+### Changed
+
+- Background music updated to `Dragon Tower V2.m4a`
+- Background music volume raised to full scale (was capped at 50%)
+- How to Play modal content area is scrollable; header and game pill are fixed
+
+### Fixed
+
+- How to Play modal scroll now only applies below the DRAGON TOWER pill, not the entire panel
+
 ## [1.0.2]
 
 ### Changed

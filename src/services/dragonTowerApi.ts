@@ -181,3 +181,15 @@ export async function cashoutGame(gameToken: string) {
   }
   return res.json();
 }
+
+export async function fetchHistory(gameToken: string) {
+  const res = await fetch(`${API_URL}/post/${GAME_ID}`, {
+    method: "POST",
+    headers: postHeaders(gameToken),
+    body: JSON.stringify({ type: "history" }),
+  });
+  if (!res.ok) {
+    throw new Error(`History failed: ${res.status} ${res.statusText}`);
+  }
+  return res.json();
+}

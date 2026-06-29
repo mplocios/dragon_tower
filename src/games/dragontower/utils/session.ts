@@ -50,6 +50,7 @@ const SETTINGS_KEY = 'dragon_settings';
 
 export interface GameSettings {
   volume: number;
+  musicEnabled: boolean;
   maxBetEnabled: boolean;
   userMaxBet: number;
   instantBet: boolean;
@@ -74,6 +75,7 @@ export interface GameSettings {
 
 const DEFAULT_SETTINGS: GameSettings = {
   volume: 80,
+  musicEnabled: true,
   maxBetEnabled: false,
   userMaxBet: 0,
   instantBet: false,
