@@ -376,6 +376,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({ open, onClose, onDiffChan
 
         <div className="sp-divider" />
 
+        {/* TEMPORARILY HIDDEN — Game Sound and Game Animations
         <div className="sp-section-label">GAMEPLAY SETTINGS</div>
 
         <div className="sp-row">
@@ -424,6 +425,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({ open, onClose, onDiffChan
             <span className="sp-slider" />
           </label>
         </div>
+        */}
 
         <div className="sp-spacer" />
 
