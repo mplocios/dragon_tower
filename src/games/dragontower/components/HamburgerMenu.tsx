@@ -71,14 +71,6 @@ export const HamburgerMenu: React.FC<Props> = ({
     <>
       {open && <div className="hm-backdrop" onClick={onClose} />}
       <div className={`hm-panel${open ? " hm-panel-open" : ""}`}>
-        {/* Play in Full screen */}
-        <button className="hm-item" onClick={() => { onToggleFullscreen(); onClose(); }}>
-          <Icon src={`${BASE}assets/fullscreen2.png`} />
-          <span className="hm-label">{isFullscreen ? "Exit Full screen" : "Play in Full screen"}</span>
-        </button>
-
-        <div className="hm-divider" />
-
         {/* Sound */}
         <div className="hm-item">
           <Icon src={`${BASE}assets/volume.png`} />
